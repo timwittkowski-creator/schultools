@@ -26,13 +26,13 @@
   #diagram text { fill:var(--text); font:11px system-ui,sans-serif; }
   .baseline { stroke:#bfccd4; }
   .ray { stroke:var(--gold); }
-  .answer { stroke:var(--mint); stroke-dasharray:6 4; }
-  .hole { fill:#101820; stroke:var(--mint); stroke-width:2; }
-  .ball { fill:#fff; }
+  #diagram.golf { background:#17342d; }
+  .aim-line { stroke-dasharray:6 5; }
+  .hole { fill:#10241d; stroke:#d4ead4; stroke-width:2; }
+  .ball { fill:#fff; stroke:#a4b9af; stroke-width:1; }
   .field { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
   input[type=number] { width:6rem; padding:.4rem; min-height:44px; border:1px solid #728891; border-radius:8px; }
   input[type=range] { width:min(100%, 430px); min-height:44px; accent-color:var(--mint); margin:0; }
-  output { min-width:3rem; text-align:center; font-weight:700; color:var(--gold); }
   #feedback { min-height:1.5em; margin:.65rem 0; }
   [hidden] { display:none !important; }
 </style>
@@ -41,10 +41,9 @@
 <main>
   <a href="./index.html">← Zu Schultools</a>
   <h1>Winkelspiel</h1>
-  <p class="muted">Mathematik · Klasse 6 · Fünf Aufgaben pro Runde</p>
+  <p class="muted">Mathematik · Klasse 6 · 20 Aufgaben pro Runde</p>
   <nav aria-label="Spielmodus">
     <button type="button" data-mode="estimate" aria-pressed="true">Schätzen</button>
-    <button type="button" data-mode="set" aria-pressed="false">Einstellen</button>
     <button type="button" data-mode="classify" aria-pressed="false">Winkelarten</button>
     <button type="button" data-mode="golf" aria-pressed="false">Minigolf</button>
   </nav>
@@ -58,7 +57,7 @@
         <label for="guess">Deine Schätzung</label><input id="guess" type="number" inputmode="numeric" min="0" max="180" step="1" required><span aria-hidden="true">°</span>
       </div>
       <div id="slider-field" class="field" hidden>
-        <label for="slider">Dein Winkel</label><input id="slider" type="range" min="0" max="180" step="1" value="45"><output id="angle" for="slider"></output>
+        <label for="slider">Dein Winkel</label><input id="slider" type="range" min="0" max="180" step="1" value="45"><label for="aim">Gradzahl</label><input id="aim" type="number" inputmode="numeric" min="0" max="180" step="1" value="45"><span aria-hidden="true">°</span>
       </div>
       <div id="types" role="group" aria-label="Winkelart wählen" hidden></div>
       <p id="feedback" role="status"></p>
@@ -76,35 +75,42 @@
   const diagram = byId('diagram');
   const guess = byId('guess');
   const slider = byId('slider');
+  const aim = byId('aim');
   const feedback = byId('feedback');
   const submit = byId('submit');
   const next = byId('next');
   const types = byId('types');
-  const roundLength = 5;
-  const labels = ['Spitzer Winkel', 'Rechter Winkel', 'Stumpfer Winkel', 'Gestreckter Winkel'];
-  const classify = angle => angle < 90 ? 0 : angle === 90 ? 1 : angle < 180 ? 2 : 3;
+  const roundLength = 20;
+  const golfTolerance = 5;
+  const labels = ['Nullwinkel', 'Spitzer Winkel', 'Rechter Winkel', 'Stumpfer Winkel', 'Gestreckter Winkel', 'Vollwinkel'];
   const tasks = {
     estimate: ['Schätze die Größe des Winkels.', 'Ein Punkt bei höchstens 10° Abweichung.'],
-    set: ['Stelle {angle}° ein.', 'Drehe den gelben Schenkel mit dem Regler. Ein Punkt bei höchstens 3° Abweichung.'],
-    classify: ['Welche Winkelart siehst du?', 'Achte darauf, wie weit die beiden Schenkel geöffnet sind.'],
-    golf: ['Spiele den Ball ins Loch.', 'Richte den gelben Schenkel mit dem Regler auf das Loch. Ein Punkt bei höchstens 3° Abweichung.']
+    classify: ['Welche Winkelart siehst du?', 'Der gelbe Bogen zeigt, wie weit der Winkel geöffnet ist.'],
+    golf: ['Spiele den Ball ins Loch.', 'Wähle die Schlagrichtung mit dem Regler oder gib sie in Grad ein. Bis ±5° zählt der Schlag. Bei einem Fehlschlag spielst du dieselbe Bahn noch einmal.']
   };
   let mode = 'estimate';
   let angles, question, score, target, answered;
   let golfDistance = 112;
+  let shots = 0;
+  let rolling = false;
+  let animationFrame;
+
+  function classify(angle) {
+    if (angle === 0) return 0;
+    if (angle < 90) return 1;
+    if (angle === 90) return 2;
+    if (angle < 180) return 3;
+    return angle === 180 ? 4 : 5;
+  }
 
   function pick(values) {
     return values.splice(Math.floor(Math.random() * values.length), 1)[0];
   }
 
   function makeRound() {
-    if (mode === 'classify') {
-      const pool = [20, 35, 55, 75, 110, 125, 145, 165];
-      const unique = [pick(pool.slice(0, 4)), 90, pick(pool.slice(4)), 180];
-      unique.push(pick(pool.filter(angle => !unique.includes(angle))));
-      return Array.from({length:roundLength}, () => pick(unique));
-    }
-    const pool = Array.from({length:31}, (_, i) => 15 + i * 5);
+    const pool = mode === 'classify'
+      ? [0, 0, 0, 20, 35, 55, 75, 90, 90, 90, 110, 125, 145, 165, 180, 180, 180, 360, 360, 360]
+      : Array.from({length:31}, (_, i) => 15 + i * 5);
     return Array.from({length:roundLength}, () => pick(pool));
   }
 
@@ -113,63 +119,80 @@
     return [180 + Math.cos(radians) * distance, 155 - Math.sin(radians) * distance];
   }
 
+  function angleDrawing() {
+    const end = point(target, 134);
+    const arc = point(target, 38);
+    let mark = 'M 218 155 A 38 38 0 0 0 ' + arc.join(' ');
+    if (target === 90) mark = 'M 200 155 V 135 H 180';
+    if (target === 360) mark = 'M 218 155 A 38 38 0 0 0 142 155 A 38 38 0 0 0 218 155 M 212 162 L 218 155 L 224 162';
+    const ray = target === 0 || target === 360 ? '' : '<path class="ray" d="M 180 155 L ' + end.join(' ') + '" stroke-width="3"/>';
+    const baseline = target === 0 || target === 360 ? 'ray' : 'baseline';
+    return '<path class="' + baseline + '" d="M 180 155 H 326" stroke-width="3"/>' + ray +
+      (target === 0 ? '' : '<path class="ray" d="' + mark + '" fill="none" stroke-width="2"/>') +
+      '<text x="330" y="160">0°</text><circle fill="#f4f8fa" cx="180" cy="155" r="4"/>';
+  }
+
+  function golfDrawing() {
+    const end = point(slider.valueAsNumber, 137);
+    const hole = point(target, golfDistance);
+    return '<defs><linearGradient id="turf" x2="0%" y2="100%"><stop stop-color="#487b49"/><stop offset="1" stop-color="#2c5b3e"/></linearGradient></defs>' +
+      '<path d="M19 140C22 67 95 18 179 16C270 15 335 67 341 140Q345 173 312 175H49Q16 174 19 140Z" fill="url(#turf)" stroke="#82aa6b" stroke-width="3"/>' +
+      '<path d="M37 99Q176 122 325 98L335 117Q180 140 27 119Z M25 148Q180 166 335 147L332 164Q179 182 27 164Z" fill="#c6ef9e" opacity=".10"/>' +
+      '<path d="M 180 155 H 321" class="baseline" opacity=".65" stroke-width="1.5"/>' +
+      '<text x="323" y="159">0°</text>' +
+      '<path class="ray aim-line" d="M 180 155 L ' + end.join(' ') + '" stroke-width="2.5"/>' +
+      '<g transform="translate(' + hole.join(' ') + ')"><ellipse rx="9" ry="5" class="hole"/>' +
+      '<path d="M0 -3V-25" stroke="#fff" stroke-width="1.5"/><path d="M1 -25L17 -21L1 -16Z" fill="#ffb16d"/></g>' +
+      '<circle id="ball" class="ball" cx="180" cy="155" r="5"/>';
+  }
+
   function showDiagram() {
-    const adjustable = mode === 'set' || mode === 'golf';
-    const current = adjustable ? slider.valueAsNumber : target;
-    const origin = '180 155';
-    const end = point(current, 134);
-    const arc = point(current, 38);
-    const solution = point(target, 139);
-    const mark = current === 90 && (answered || !adjustable)
-      ? 'M 200 155 V 135 H 180'
-      : 'M 218 155 A 38 38 0 0 0 ' + arc.join(' ');
-    let drawing = '<path class="baseline" d="M 180 155 H 326" stroke-width="3"/>' +
-      '<path class="ray" d="M ' + origin + ' L ' + end.join(' ') + '" stroke-width="3"/>' +
-      '<path class="ray" d="' + mark + '" fill="none" stroke-width="2"/>' +
-      '<text x="330" y="160">0°</text>';
-    if (answered && adjustable && current !== target) {
-      drawing += '<path class="answer" d="M ' + origin + ' L ' + solution.join(' ') + '" stroke-width="2"/>';
-    }
-    if (mode === 'golf') {
-      const hole = point(target, golfDistance);
-      const hit = Math.abs(current - target) <= 3;
-      const ball = answered ? point(hit ? target : current, golfDistance) : [180, 155];
-      drawing += '<circle class="hole" cx="' + hole[0] + '" cy="' + hole[1] + '" r="8"/>' +
-        '<circle class="ball" cx="' + ball[0] + '" cy="' + ball[1] + '" r="5"/>';
-    } else {
-      drawing += '<circle fill="#f4f8fa" cx="180" cy="155" r="4"/>';
-    }
-    diagram.innerHTML = drawing;
-    diagram.setAttribute('aria-label', mode === 'golf'
-      ? 'Minigolfbahn mit Ball, Ziel und einstellbarer Schlagrichtung'
-      : 'Winkelzeichnung mit waagerechtem Schenkel und gelb markiertem zweitem Schenkel');
-    byId('angle').textContent = slider.value + '°';
+    const golf = mode === 'golf';
+    diagram.setAttribute('class', golf ? 'golf' : '');
+    if (mode === 'classify' && (target === 0 || target === 360)) diagram.setAttribute('viewBox', '0 0 360 204');
+    else diagram.setAttribute('viewBox', '0 0 360 186');
+    diagram.innerHTML = golf ? golfDrawing() : angleDrawing();
+    diagram.setAttribute('aria-label', golf
+      ? 'Minigolfbahn mit Ball, Zielfahne und gestrichelter Schlagrichtung'
+      : 'Winkelzeichnung ab dem waagerechten Schenkel mit gelber Winkelmarkierung');
     slider.setAttribute('aria-valuetext', slider.value + ' Grad');
   }
 
   function showProgress() {
-    byId('progress').textContent = 'Aufgabe ' + (question + 1) + ' von ' + roundLength + ' · Punkte: ' + score;
+    const label = mode === 'golf'
+      ? 'Bahn ' + (question + 1) + ' von ' + roundLength + ' · Eingelocht: ' + score + ' · Schläge: ' + shots
+      : 'Aufgabe ' + (question + 1) + ' von ' + roundLength + ' · Punkte: ' + score;
+    byId('progress').textContent = label;
+  }
+
+  function setGolfControls(disabled) {
+    aim.disabled = disabled;
+    slider.disabled = disabled;
+    submit.disabled = disabled;
   }
 
   function showTask(moveFocus) {
     target = angles[question];
     answered = false;
+    rolling = false;
     golfDistance = 100 + Math.floor(Math.random() * 25);
     guess.value = '';
     slider.value = 45;
-    guess.disabled = false;
-    slider.disabled = false;
-    guess.required = mode === 'estimate';
+    aim.value = 45;
+    const golf = mode === 'golf';
+    guess.disabled = mode !== 'estimate';
+    setGolfControls(!golf);
+    submit.disabled = false;
     [...types.children].forEach(button => { button.disabled = false; });
     byId('guess-field').hidden = mode !== 'estimate';
-    byId('slider-field').hidden = mode !== 'set' && mode !== 'golf';
+    byId('slider-field').hidden = !golf;
     types.hidden = mode !== 'classify';
     diagram.hidden = false;
     submit.hidden = mode === 'classify';
-    submit.textContent = mode === 'golf' ? 'Schlagen' : 'Prüfen';
+    submit.textContent = golf ? 'Schlagen' : 'Prüfen';
     next.hidden = true;
     feedback.textContent = '';
-    byId('task').textContent = tasks[mode][0].replace('{angle}', target);
+    byId('task').textContent = tasks[mode][0];
     byId('hint').textContent = tasks[mode][1];
     showProgress();
     showDiagram();
@@ -177,12 +200,21 @@
   }
 
   function startRound(selected, moveFocus) {
+    cancelAnimationFrame(animationFrame);
     mode = selected;
     question = 0;
     score = 0;
+    shots = 0;
     angles = makeRound();
     modeButtons.forEach(button => button.setAttribute('aria-pressed', String(mode === button.dataset.mode)));
     showTask(moveFocus);
+  }
+
+  function advanceButton() {
+    submit.hidden = true;
+    next.hidden = false;
+    next.textContent = question === roundLength - 1 ? 'Ergebnis anzeigen' : mode === 'golf' ? 'Nächste Bahn' : 'Nächste Aufgabe';
+    next.focus();
   }
 
   function check(guessValue) {
@@ -190,29 +222,78 @@
     answered = true;
     const difference = Math.abs(target - guessValue);
     const kind = classify(target);
-    const correct = mode === 'classify' ? guessValue === kind : difference <= (mode === 'estimate' ? 10 : 3);
+    const correct = mode === 'classify' ? guessValue === kind : difference <= 10;
     if (correct) score++;
     showProgress();
-    showDiagram();
-    const result = correct ? (mode === 'golf' ? 'Eingelocht! +1 Punkt.' : 'Gut gemacht! +1 Punkt.') :
-      (mode === 'golf' ? 'Vorbei!' : 'Diesmal kein Punkt.');
+    const result = correct ? 'Gut gemacht! +1 Punkt.' : 'Diesmal kein Punkt.';
     feedback.textContent = mode === 'classify'
       ? result + ' ' + labels[kind] + ' (' + target + '°).'
-      : result + ' ' + (mode === 'golf' ? 'Richtung zum Loch: ' : 'Zielwinkel: ') +
-        target + '°. Abweichung: ' + difference + '°.';
+      : result + ' Zielwinkel: ' + target + '°. Abweichung: ' + difference + '°.';
     guess.disabled = true;
-    slider.disabled = true;
     [...types.children].forEach(button => { button.disabled = true; });
-    submit.hidden = true;
-    next.hidden = false;
-    next.textContent = question === roundLength - 1 ? 'Ergebnis anzeigen' : 'Nächste Aufgabe';
-    next.focus();
+    advanceButton();
+  }
+
+  function shoot() {
+    if (answered || rolling || !aim.reportValidity()) return;
+    const direction = aim.valueAsNumber;
+    const difference = Math.abs(direction - target);
+    const hit = difference <= golfTolerance;
+    const ball = byId('ball');
+    rolling = true;
+    shots++;
+    showProgress();
+    setGolfControls(true);
+    feedback.textContent = 'Der Ball rollt …';
+
+    function completeShot() {
+      rolling = false;
+      if (hit) {
+        ball.setAttribute('visibility', 'hidden');
+        answered = true;
+        score++;
+        showProgress();
+        feedback.textContent = 'Eingelocht! Zielrichtung: ' + target + '°. Abweichung: ' + difference + '°.';
+        advanceButton();
+      } else {
+        setGolfControls(false);
+        submit.textContent = 'Noch einmal schlagen';
+        feedback.textContent = direction < target
+          ? 'Vorbei! Stell einen größeren Winkel ein und versuch es noch einmal.'
+          : 'Vorbei! Stell einen kleineren Winkel ein und versuch es noch einmal.';
+        slider.focus();
+      }
+    }
+
+    function placeBall(progress) {
+      const travel = 1 - (1 - progress) ** 2;
+      const approach = hit ? Math.max(0, (travel - .7) / .3) : 0;
+      const [x, y] = point(direction + (target - direction) * approach, (hit ? golfDistance : 139) * travel);
+      ball.setAttribute('cx', x);
+      ball.setAttribute('cy', y);
+    }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      placeBall(1);
+      completeShot();
+      return;
+    }
+    const start = performance.now();
+    function frame(time) {
+      const progress = Math.min(1, (time - start) / 850);
+      placeBall(progress);
+      if (progress < 1) animationFrame = requestAnimationFrame(frame);
+      else completeShot();
+    }
+    animationFrame = requestAnimationFrame(frame);
   }
 
   function finish() {
     byId('task').textContent = 'Runde geschafft!';
     byId('progress').textContent = 'Ergebnis';
-    byId('hint').textContent = 'Du hast ' + score + ' von ' + roundLength + ' Punkten erreicht.';
+    byId('hint').textContent = mode === 'golf'
+      ? 'Du hast alle ' + roundLength + ' Bahnen mit insgesamt ' + shots + ' Schlägen geschafft.'
+      : 'Du hast ' + score + ' von ' + roundLength + ' Punkten erreicht.';
     diagram.hidden = true;
     byId('guess-field').hidden = true;
     byId('slider-field').hidden = true;
@@ -230,11 +311,22 @@
     button.addEventListener('click', () => check(index));
     types.append(button);
   });
-  slider.addEventListener('input', showDiagram);
+  slider.addEventListener('input', () => {
+    aim.value = slider.value;
+    showDiagram();
+  });
+  aim.addEventListener('input', () => {
+    if (!aim.checkValidity()) return;
+    slider.value = aim.value;
+    showDiagram();
+  });
   byId('form').addEventListener('submit', event => {
     event.preventDefault();
-    if (mode !== 'classify' && !answered) {
-      check(mode === 'estimate' ? guess.valueAsNumber : slider.valueAsNumber);
+    if (mode === 'estimate') check(guess.valueAsNumber);
+    if (mode === 'golf' && !rolling && !answered) {
+      slider.value = aim.value;
+      showDiagram();
+      shoot();
     }
   });
   next.addEventListener('click', () => {
@@ -242,6 +334,7 @@
     else if (++question === roundLength) finish();
     else showTask(true);
   });
+  aim.required = true;
   startRound(mode, false);
 </script>
 </body>

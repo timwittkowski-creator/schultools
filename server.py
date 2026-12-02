@@ -18,6 +18,7 @@ except OSError: ip='127.0.0.1'
 BASE=(ARGS.base_url or os.environ.get('RENDER_EXTERNAL_URL') or f'http://{ip}:{ARGS.port}').rstrip('/')
 HTML=Path(__file__).with_name('ticket.html').read_bytes()
 HOME=Path(__file__).with_name('index.html').read_bytes()
+ANGLE_GAME=Path(__file__).with_name('winkelspiel.html').read_bytes()
 PASSWORD=os.environ.get('TEACHER_PASSWORD','')
 TTL=7200
 def expire():
@@ -36,6 +37,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); p=u.path
         if p in ('/','/index.html'): return self.reply(200,HOME,'text/html; charset=utf-8')
+        if p=='/winkelspiel.html': return self.reply(200,ANGLE_GAME,'text/html; charset=utf-8')
         if p=='/api/status': return self.reply(200,{'live':True})
         if p=='/ticket.html' or p=='/s' or p.startswith('/s/'):
             return self.reply(200,HTML,'text/html; charset=utf-8')

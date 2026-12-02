@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winkelspiel · Schultools</title>
+<style>
+  :root { color-scheme: dark; --bg:#101820; --panel:#1a2934; --text:#f4f8fa; --muted:#b8cbd4; --mint:#89e1cd; --gold:#f4d796; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(ellipse at 90% 0%, #22423f, transparent 52%), var(--bg); color:var(--text); font:1rem/1.5 system-ui,sans-serif; }
+  main { max-width:860px; padding:24px clamp(14px,4vw,36px) 36px; margin:auto; }
+  a { color:var(--mint); }
+  h1 { font-size:clamp(2rem,7vw,3.8rem); line-height:1.04; letter-spacing:-.05em; margin:.3em 0; }
+  h2 { margin:.25em 0; font-size:clamp(1.25rem,4vw,1.8rem); }
+  p { margin:.4em 0; }
+  .muted, #progress { color:var(--muted); }
+  nav, .actions, #types { display:flex; flex-wrap:wrap; gap:.55rem; }
+  nav { margin:1.2rem 0; }
+  button, input { font:inherit; }
+  button { min-height:44px; padding:.5rem .85rem; border:1px solid #728891; border-radius:9px; background:#233645; color:var(--text); cursor:pointer; font-weight:650; }
+  button[aria-pressed="true"], .primary { background:var(--mint); border-color:var(--mint); color:#102822; }
+  button:disabled { opacity:.63; cursor:default; }
+  :focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+  #board { background:var(--panel); border:1px solid #465963; border-radius:18px; padding:clamp(12px,3vw,24px); }
+  #diagram { width:100%; max-height:285px; display:block; margin:.6rem auto; background:#101f29; border-radius:12px; }
+  #diagram text { fill:var(--text); font:11px system-ui,sans-serif; }
+  .baseline { stroke:#bfccd4; }
+  .ray { stroke:var(--gold); }
+  .answer { stroke:var(--mint); stroke-dasharray:6 4; }
+  .hole { fill:#101820; stroke:var(--mint); stroke-width:2; }
+  .ball { fill:#fff; }
+  .field { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+  input[type=number] { width:6rem; padding:.4rem; min-height:44px; border:1px solid #728891; border-radius:8px; }
+  input[type=range] { width:min(100%, 430px); min-height:44px; accent-color:var(--mint); margin:0; }
+  output { min-width:3rem; text-align:center; font-weight:700; color:var(--gold); }
+  #feedback { min-height:1.5em; margin:.65rem 0; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./index.html">← Zu Schultools</a>
+  <h1>Winkelspiel</h1>
+  <p class="muted">Mathematik · Klasse 6 · Fünf Aufgaben pro Runde</p>
+  <nav aria-label="Spielmodus">
+    <button type="button" data-mode="estimate" aria-pressed="true">Schätzen</button>
+    <button type="button" data-mode="set" aria-pressed="false">Einstellen</button>
+    <button type="button" data-mode="classify" aria-pressed="false">Winkelarten</button>
+    <button type="button" data-mode="golf" aria-pressed="false">Minigolf</button>
+  </nav>
+  <section id="board" aria-labelledby="task">
+    <p id="progress"></p>
+    <h2 id="task" tabindex="-1"></h2>
+    <p id="hint" class="muted"></p>
+    <svg id="diagram" viewBox="0 0 360 186" role="img"></svg>
+    <form id="form">
+      <div id="guess-field" class="field">
+        <label for="guess">Deine Schätzung</label><input id="guess" type="number" inputmode="numeric" min="0" max="180" step="1" required><span aria-hidden="true">°</span>
+      </div>
+      <div id="slider-field" class="field" hidden>
+        <label for="slider">Dein Winkel</label><input id="slider" type="range" min="0" max="180" step="1" value="45"><output id="angle" for="slider"></output>
+      </div>
+      <div id="types" role="group" aria-label="Winkelart wählen" hidden></div>
+      <p id="feedback" role="status"></p>
+      <div class="actions">
+        <button id="submit" class="primary" type="submit">Prüfen</button>
+        <button id="next" class="primary" type="button" hidden>Weiter</button>
+      </div>
+    </form>
+  </section>
+</main>
+<script>
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const modeButtons = [...document.querySelectorAll('[data-mode]')];
+  const diagram = byId('diagram');
+  const guess = byId('guess');
+  const slider = byId('slider');
+  const feedback = byId('feedback');
+  const submit = byId('submit');
+  const next = byId('next');
+  const types = byId('types');
+  const roundLength = 5;
+  const labels = ['Spitzer Winkel', 'Rechter Winkel', 'Stumpfer Winkel', 'Gestreckter Winkel'];
+  const classify = angle => angle < 90 ? 0 : angle === 90 ? 1 : angle < 180 ? 2 : 3;
+  const tasks = {
+    estimate: ['Schätze die Größe des Winkels.', 'Ein Punkt bei höchstens 10° Abweichung.'],
+    set: ['Stelle {angle}° ein.', 'Drehe den gelben Schenkel mit dem Regler. Ein Punkt bei höchstens 3° Abweichung.'],
+    classify: ['Welche Winkelart siehst du?', 'Achte darauf, wie weit die beiden Schenkel geöffnet sind.'],
+    golf: ['Spiele den Ball ins Loch.', 'Richte den gelben Schenkel mit dem Regler auf das Loch. Ein Punkt bei höchstens 3° Abweichung.']
+  };
+  let mode = 'estimate';
+  let angles, question, score, target, answered;
+  let golfDistance = 112;
+
+  function pick(values) {
+    return values.splice(Math.floor(Math.random() * values.length), 1)[0];
+  }
+
+  function makeRound() {
+    if (mode === 'classify') {
+      const pool = [20, 35, 55, 75, 110, 125, 145, 165];
+      const unique = [pick(pool.slice(0, 4)), 90, pick(pool.slice(4)), 180];
+      unique.push(pick(pool.filter(angle => !unique.includes(angle))));
+      return Array.from({length:roundLength}, () => pick(unique));
+    }
+    const pool = Array.from({length:31}, (_, i) => 15 + i * 5);
+    return Array.from({length:roundLength}, () => pick(pool));
+  }
+
+  function point(angle, distance) {
+    const radians = angle * Math.PI / 180;
+    return [180 + Math.cos(radians) * distance, 155 - Math.sin(radians) * distance];
+  }
+
+  function showDiagram() {
+    const adjustable = mode === 'set' || mode === 'golf';
+    const current = adjustable ? slider.valueAsNumber : target;
+    const origin = '180 155';
+    const end = point(current, 134);
+    const arc = point(current, 38);
+    const solution = point(target, 139);
+    const mark = current === 90 && (answered || !adjustable)
+      ? 'M 200 155 V 135 H 180'
+      : 'M 218 155 A 38 38 0 0 0 ' + arc.join(' ');
+    let drawing = '<path class="baseline" d="M 180 155 H 326" stroke-width="3"/>' +
+      '<path class="ray" d="M ' + origin + ' L ' + end.join(' ') + '" stroke-width="3"/>' +
+      '<path class="ray" d="' + mark + '" fill="none" stroke-width="2"/>' +
+      '<text x="330" y="160">0°</text>';
+    if (answered && adjustable && current !== target) {
+      drawing += '<path class="answer" d="M ' + origin + ' L ' + solution.join(' ') + '" stroke-width="2"/>';
+    }
+    if (mode === 'golf') {
+      const hole = point(target, golfDistance);
+      const hit = Math.abs(current - target) <= 3;
+      const ball = answered ? point(hit ? target : current, golfDistance) : [180, 155];
+      drawing += '<circle class="hole" cx="' + hole[0] + '" cy="' + hole[1] + '" r="8"/>' +
+        '<circle class="ball" cx="' + ball[0] + '" cy="' + ball[1] + '" r="5"/>';
+    } else {
+      drawing += '<circle fill="#f4f8fa" cx="180" cy="155" r="4"/>';
+    }
+    diagram.innerHTML = drawing;
+    diagram.setAttribute('aria-label', mode === 'golf'
+      ? 'Minigolfbahn mit Ball, Ziel und einstellbarer Schlagrichtung'
+      : 'Winkelzeichnung mit waagerechtem Schenkel und gelb markiertem zweitem Schenkel');
+    byId('angle').textContent = slider.value + '°';
+    slider.setAttribute('aria-valuetext', slider.value + ' Grad');
+  }
+
+  function showProgress() {
+    byId('progress').textContent = 'Aufgabe ' + (question + 1) + ' von ' + roundLength + ' · Punkte: ' + score;
+  }
+
+  function showTask(moveFocus) {
+    target = angles[question];
+    answered = false;
+    golfDistance = 100 + Math.floor(Math.random() * 25);
+    guess.value = '';
+    slider.value = 45;
+    guess.disabled = false;
+    slider.disabled = false;
+    guess.required = mode === 'estimate';
+    [...types.children].forEach(button => { button.disabled = false; });
+    byId('guess-field').hidden = mode !== 'estimate';
+    byId('slider-field').hidden = mode !== 'set' && mode !== 'golf';
+    types.hidden = mode !== 'classify';
+    diagram.hidden = false;
+    submit.hidden = mode === 'classify';
+    submit.textContent = mode === 'golf' ? 'Schlagen' : 'Prüfen';
+    next.hidden = true;
+    feedback.textContent = '';
+    byId('task').textContent = tasks[mode][0].replace('{angle}', target);
+    byId('hint').textContent = tasks[mode][1];
+    showProgress();
+    showDiagram();
+    if (moveFocus) byId('task').focus();
+  }
+
+  function startRound(selected, moveFocus) {
+    mode = selected;
+    question = 0;
+    score = 0;
+    angles = makeRound();
+    modeButtons.forEach(button => button.setAttribute('aria-pressed', String(mode === button.dataset.mode)));
+    showTask(moveFocus);
+  }
+
+  function check(guessValue) {
+    if (answered) return;
+    answered = true;
+    const difference = Math.abs(target - guessValue);
+    const kind = classify(target);
+    const correct = mode === 'classify' ? guessValue === kind : difference <= (mode === 'estimate' ? 10 : 3);
+    if (correct) score++;
+    showProgress();
+    showDiagram();
+    const result = correct ? (mode === 'golf' ? 'Eingelocht! +1 Punkt.' : 'Gut gemacht! +1 Punkt.') :
+      (mode === 'golf' ? 'Vorbei!' : 'Diesmal kein Punkt.');
+    feedback.textContent = mode === 'classify'
+      ? result + ' ' + labels[kind] + ' (' + target + '°).'
+      : result + ' ' + (mode === 'golf' ? 'Richtung zum Loch: ' : 'Zielwinkel: ') +
+        target + '°. Abweichung: ' + difference + '°.';
+    guess.disabled = true;
+    slider.disabled = true;
+    [...types.children].forEach(button => { button.disabled = true; });
+    submit.hidden = true;
+    next.hidden = false;
+    next.textContent = question === roundLength - 1 ? 'Ergebnis anzeigen' : 'Nächste Aufgabe';
+    next.focus();
+  }
+
+  function finish() {
+    byId('task').textContent = 'Runde geschafft!';
+    byId('progress').textContent = 'Ergebnis';
+    byId('hint').textContent = 'Du hast ' + score + ' von ' + roundLength + ' Punkten erreicht.';
+    diagram.hidden = true;
+    byId('guess-field').hidden = true;
+    byId('slider-field').hidden = true;
+    types.hidden = true;
+    feedback.textContent = '';
+    next.textContent = 'Neue Runde';
+    byId('task').focus();
+  }
+
+  modeButtons.forEach(button => button.addEventListener('click', () => startRound(button.dataset.mode, true)));
+  labels.forEach((label, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => check(index));
+    types.append(button);
+  });
+  slider.addEventListener('input', showDiagram);
+  byId('form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (mode !== 'classify' && !answered) {
+      check(mode === 'estimate' ? guess.valueAsNumber : slider.valueAsNumber);
+    }
+  });
+  next.addEventListener('click', () => {
+    if (question >= roundLength) startRound(mode, true);
+    else if (++question === roundLength) finish();
+    else showTask(true);
+  });
+  startRound(mode, false);
+</script>
+</body>
+</html>

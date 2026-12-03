@@ -111,6 +111,16 @@
   }
 
   function makeRound() {
+    if (mode === 'estimate') {
+      const smaller = Array.from({length:34}, (_, i) => 15 + i * 5);
+      const reflex = Array.from({length:17}, (_, i) => 190 + i * 10);
+      const mixed = [
+        ...Array.from({length:12}, () => pick(smaller)),
+        ...Array.from({length:7}, () => pick(reflex)),
+        360
+      ];
+      return Array.from({length:roundLength}, () => pick(mixed));
+    }
     const pool = mode === 'classify'
       ? [0, 0, 0, 20, 35, 55, 75, 90, 90, 90, 110, 125, 145, 165, 180, 180, 180, 360, 360, 360]
       : Array.from({length:31}, (_, i) => 15 + i * 5);
@@ -125,7 +135,8 @@
   function angleDrawing() {
     const end = point(target, 134);
     const arc = point(target, 38);
-    let mark = 'M 218 155 A 38 38 0 0 0 ' + arc.join(' ');
+    const largeArc = target > 180 ? 1 : 0;
+    let mark = 'M 218 155 A 38 38 0 ' + largeArc + ' 0 ' + arc.join(' ');
     if (target === 90) mark = 'M 200 155 V 135 H 180';
     if (target === 360) mark = 'M 218 155 A 38 38 0 0 0 142 155 A 38 38 0 0 0 218 155 M 212 162 L 218 155 L 224 162';
     const ray = target === 0 || target === 360 ? '' : '<path class="ray" d="M 180 155 L ' + end.join(' ') + '" stroke-width="3"/>';
@@ -181,7 +192,8 @@
     const light = mode === 'light';
     diagram.setAttribute('class', golf || light ? mode : '');
     const isClassification = mode === 'classify';
-    diagram.setAttribute('viewBox', isClassification ? '0 0 360 310' : '0 0 360 186');
+    const needsFullHeight = isClassification || mode === 'estimate';
+    diagram.setAttribute('viewBox', needsFullHeight ? '0 0 360 310' : '0 0 360 186');
     if (isClassification) {
       const occurrence = angles.slice(0, question).filter(angle => angle === target).length;
       const rotation = drawingRotations[occurrence];
@@ -215,6 +227,7 @@
     golfDistance = 100 + Math.floor(Math.random() * 25);
     if (mode === 'light') lightStart = Math.floor(Math.random() * (181 - target));
     guess.value = '';
+    guess.max = mode === 'estimate' ? 360 : 180;
     aim.value = '';
     const golf = mode === 'golf';
     const numericAnswer = mode === 'estimate' || mode === 'light';

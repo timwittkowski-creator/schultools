@@ -58,7 +58,7 @@
         <label for="guess" id="guess-label">Deine Schätzung</label><input id="guess" type="number" inputmode="numeric" min="0" max="180" step="1" required><span aria-hidden="true">°</span>
       </div>
       <div id="aim-field" class="field" hidden>
-        <label for="aim">Schlagrichtung in Prozent</label><input id="aim" type="number" inputmode="numeric" min="0" max="100" step="1" required disabled><span aria-hidden="true">%</span>
+        <label for="aim">Schlagwinkel</label><input id="aim" type="number" inputmode="numeric" min="0" max="180" step="1" required disabled><span aria-hidden="true">°</span>
       </div>
       <div id="types" role="group" aria-label="Winkelart wählen" hidden></div>
       <p id="feedback" role="status"></p>
@@ -81,12 +81,13 @@
   const next = byId('next');
   const types = byId('types');
   const roundLength = 20;
+  const drawingRotations = [0, 35, 75];
   const golfTolerance = 5;
   const labels = ['Nullwinkel', 'Spitzer Winkel', 'Rechter Winkel', 'Stumpfer Winkel', 'Gestreckter Winkel', 'Vollwinkel'];
   const tasks = {
     estimate: ['Schätze die Größe des Winkels.', 'Ein Punkt bei höchstens 10° Abweichung.'],
     classify: ['Welche Winkelart siehst du?', 'Der gelbe Bogen zeigt, wie weit der Winkel geöffnet ist.'],
-    golf: ['Spiele den Ball ins Loch.', 'Gib eine ganze Prozentzahl für die Schlagrichtung ein. 0 % zeigt nach rechts (0°), 50 % nach oben (90°) und 100 % nach links (180°). Bis ±5° zählt der Schlag.'],
+    golf: ['Spiele den Ball ins Loch.', 'Miss den Winkel von der markierten 0°-Linie bis zur Fahne. Gib ihn in Grad ein. Bis ±5° zählt der Schlag.'],
     light: ['Wie breit ist der Lichtkegel?', 'Die beiden Zahlen zeigen die Richtungen der Kanten. Berechne den Winkel zwischen ihnen.']
   };
   let mode = 'estimate';
@@ -131,17 +132,24 @@
     const baseline = target === 0 || target === 360 ? 'ray' : 'baseline';
     return '<path class="' + baseline + '" d="M 180 155 H 326" stroke-width="3"/>' + ray +
       (target === 0 ? '' : '<path class="ray" d="' + mark + '" fill="none" stroke-width="2"/>') +
-      '<text x="330" y="160">0°</text><circle fill="#f4f8fa" cx="180" cy="155" r="4"/>';
+      (mode === 'estimate' ? '<text x="330" y="160">0°</text>' : '') +
+      '<circle fill="#f4f8fa" cx="180" cy="155" r="4"/>';
+  }
+
+  function golfPoint(angle, distance) {
+    return point(question % 2 === 0 ? angle : 180 - angle, distance);
   }
 
   function golfDrawing(direction) {
-    const arrow = direction === undefined ? '' : '<path class="ray aim-line" d="M 180 155 L ' + point(direction, 137).join(' ') + '" stroke-width="2.5"/>';
-    const hole = point(target, golfDistance);
+    const arrow = direction === undefined ? '' : '<path class="ray aim-line" d="M 180 155 L ' + golfPoint(direction, 137).join(' ') + '" stroke-width="2.5"/>';
+    const hole = golfPoint(target, golfDistance);
+    const [baselineEnd] = golfPoint(0, 145);
+    const startLabel = question % 2 === 0 ? 307 : 45;
     return '<defs><linearGradient id="turf" x2="0%" y2="100%"><stop stop-color="#487b49"/><stop offset="1" stop-color="#2c5b3e"/></linearGradient></defs>' +
       '<path d="M19 140C22 67 95 18 179 16C270 15 335 67 341 140Q345 173 312 175H49Q16 174 19 140Z" fill="url(#turf)" stroke="#82aa6b" stroke-width="3"/>' +
       '<path d="M37 99Q176 122 325 98L335 117Q180 140 27 119Z M25 148Q180 166 335 147L332 164Q179 182 27 164Z" fill="#c6ef9e" opacity=".10"/>' +
-      '<path d="M 21 155 H 339" class="baseline" opacity=".6" stroke-width="1.5"/>' +
-      '<text x="19" y="170">100 %</text><text x="315" y="170">0 %</text>' + arrow +
+      '<path d="M 180 155 H ' + baselineEnd + '" class="ray" stroke-width="2.5"/>' +
+      '<text x="' + startLabel + '" y="170">0°</text>' + arrow +
       '<g transform="translate(' + hole.join(' ') + ')"><ellipse rx="9" ry="5" class="hole"/>' +
       '<path d="M0 -3V-25" stroke="#fff" stroke-width="1.5"/><path d="M1 -25L17 -21L1 -16Z" fill="#ffb16d"/></g>' +
       '<circle id="ball" class="ball" cx="180" cy="155" r="5"/>';
@@ -172,14 +180,20 @@
     const golf = mode === 'golf';
     const light = mode === 'light';
     diagram.setAttribute('class', golf || light ? mode : '');
-    if (mode === 'classify' && (target === 0 || target === 360)) diagram.setAttribute('viewBox', '0 0 360 204');
-    else diagram.setAttribute('viewBox', '0 0 360 186');
-    diagram.innerHTML = golf ? golfDrawing(direction) : light ? lightDrawing() : angleDrawing();
+    const isClassification = mode === 'classify';
+    diagram.setAttribute('viewBox', isClassification ? '0 0 360 310' : '0 0 360 186');
+    if (isClassification) {
+      const occurrence = angles.slice(0, question).filter(angle => angle === target).length;
+      const rotation = drawingRotations[occurrence];
+      diagram.innerHTML = '<g transform="rotate(' + rotation + ' 180 155)">' + angleDrawing() + '</g>';
+    } else {
+      diagram.innerHTML = golf ? golfDrawing(direction) : light ? lightDrawing() : angleDrawing();
+    }
     diagram.setAttribute('aria-label', golf
-      ? 'Minigolfbahn mit Ball und Zielfahne'
+      ? 'Minigolfbahn mit Ball und Zielfahne, Startlinie nach ' + (question % 2 === 0 ? 'rechts' : 'links')
       : light
         ? 'Lichtkegel zwischen ' + lightStart + ' Grad und ' + (lightStart + target) + ' Grad'
-        : 'Winkelzeichnung ab dem waagerechten Schenkel mit gelber Winkelmarkierung');
+        : 'Winkelzeichnung mit gelber Winkelmarkierung');
   }
 
   function showProgress() {
@@ -262,7 +276,7 @@
 
   function shoot() {
     if (answered || rolling || !aim.reportValidity()) return;
-    const direction = aim.valueAsNumber * 180 / 100;
+    const direction = aim.valueAsNumber;
     const difference = Math.abs(direction - target);
     const hit = difference <= golfTolerance;
     showDiagram(direction);
@@ -280,14 +294,14 @@
         answered = true;
         score++;
         showProgress();
-        feedback.textContent = 'Eingelocht! Zielrichtung: ' + target + '°. Abweichung: ' + difference.toLocaleString('de-DE', {maximumFractionDigits: 1}) + '°.';
+        feedback.textContent = 'Eingelocht! Zielrichtung: ' + target + '°. Abweichung: ' + difference + '°.';
         advanceButton();
       } else {
         setGolfControls(false);
         submit.textContent = 'Noch einmal schlagen';
         feedback.textContent = direction < target
-          ? 'Vorbei! Versuch es mit einer größeren Prozentzahl.'
-          : 'Vorbei! Versuch es mit einer kleineren Prozentzahl.';
+          ? 'Vorbei! Versuch es mit einem größeren Winkel.'
+          : 'Vorbei! Versuch es mit einem kleineren Winkel.';
         aim.focus();
       }
     }
@@ -295,7 +309,7 @@
     function placeBall(progress) {
       const travel = 1 - (1 - progress) ** 2;
       const approach = hit ? Math.max(0, (travel - .7) / .3) : 0;
-      const [x, y] = point(direction + (target - direction) * approach, (hit ? golfDistance : 139) * travel);
+      const [x, y] = golfPoint(direction + (target - direction) * approach, (hit ? golfDistance : 139) * travel);
       ball.setAttribute('cx', x);
       ball.setAttribute('cy', y);
     }

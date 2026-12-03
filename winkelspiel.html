@@ -28,6 +28,8 @@
   .ray { stroke:var(--gold); }
   #diagram.golf { background:#17342d; }
   #diagram.light { background:#111928; }
+  #diagram.crossing { background:#182630; }
+  #diagram.crossing text { fill:#102822; font-size:12px; font-weight:800; }
   .aim-line { stroke-dasharray:6 5; }
   .hole { fill:#10241d; stroke:#d4ead4; stroke-width:2; }
   .ball { fill:#fff; stroke:#a4b9af; stroke-width:1; }
@@ -41,12 +43,14 @@
 <main>
   <a href="./index.html">← Zu Schultools</a>
   <h1>Winkelspiel</h1>
-  <p class="muted">Mathematik · Klasse 6 · 20 Aufgaben pro Runde</p>
+  <p class="muted">Mathematik · Klassen 6 und 7 · 20 Aufgaben pro Runde</p>
   <nav aria-label="Spielmodus">
     <button type="button" data-mode="estimate" aria-pressed="true">Schätzen</button>
     <button type="button" data-mode="classify" aria-pressed="false">Winkelarten</button>
     <button type="button" data-mode="golf" aria-pressed="false">Minigolf</button>
     <button type="button" data-mode="light" aria-pressed="false">Taschenlampe</button>
+    <button type="button" data-mode="detect" aria-pressed="false">Kreuzungsdetektiv</button>
+    <button type="button" data-mode="code" aria-pressed="false">Kreuzungscode</button>
   </nav>
   <section id="board" aria-labelledby="task">
     <p id="progress"></p>
@@ -84,16 +88,25 @@
   const drawingRotations = [0, 35, 75];
   const golfTolerance = 5;
   const labels = ['Nullwinkel', 'Spitzer Winkel', 'Rechter Winkel', 'Stumpfer Winkel', 'Gestreckter Winkel', 'Vollwinkel'];
+  const relationships = ['Nebenwinkel', 'Wechselwinkel', 'Stufenwinkel'];
+  const reasons = [
+    'Die markierten Winkel liegen nebeneinander an einer Geraden und ergeben zusammen 180°.',
+    'Die Winkel liegen an verschiedenen Kreuzungen auf gegenüberliegenden Seiten der schrägen Geraden. An Parallelen sind sie gleich groß.',
+    'Die Winkel liegen an beiden Kreuzungen in derselben Lage. An Parallelen sind sie gleich groß.'
+  ];
   const tasks = {
     estimate: ['Schätze die Größe des Winkels.', 'Ein Punkt bei höchstens 10° Abweichung.'],
     classify: ['Welche Winkelart siehst du?', 'Der gelbe Bogen zeigt, wie weit der Winkel geöffnet ist.'],
     golf: ['Spiele den Ball ins Loch.', 'Miss den Winkel von der markierten 0°-Linie bis zur Fahne. Gib ihn in Grad ein. Bis ±5° zählt der Schlag.'],
-    light: ['Wie breit ist der Lichtkegel?', 'Die beiden Zahlen zeigen die Richtungen der Kanten. Berechne den Winkel zwischen ihnen.']
+    light: ['Wie breit ist der Lichtkegel?', 'Die beiden Zahlen zeigen die Richtungen der Kanten. Berechne den Winkel zwischen ihnen.'],
+    detect: ['Kreuzungsdetektiv', 'Welche Beziehung haben die markierten Winkel A und B? Die waagerechten Geraden sind parallel.'],
+    code: ['Knacke den Kreuzungscode', 'Wie groß ist Winkel B? Nutze den angegebenen Winkel A. Die waagerechten Geraden sind parallel.']
   };
   let mode = 'estimate';
   let angles, question, score, target, answered;
   let golfDistance = 112;
   let lightStart = 0;
+  let crossing;
   let shots = 0;
   let rolling = false;
   let animationFrame;
@@ -110,7 +123,26 @@
     return values.splice(Math.floor(Math.random() * values.length), 1)[0];
   }
 
+  function makeCrossingRound() {
+    const slopes = Array.from({length:roundLength}, (_, i) => 38 + i * 2);
+    const kinds = Array.from({length:roundLength}, (_, i) => i % relationships.length);
+    return Array.from({length:roundLength}, () => {
+      const slope = pick(slopes);
+      const kind = pick(kinds);
+      const firstJunction = Math.floor(Math.random() * 2);
+      const firstSector = Math.floor(Math.random() * 4);
+      const neighbor = Math.random() < .5 ? 1 : 3;
+      const secondJunction = kind === 0 ? firstJunction : 1 - firstJunction;
+      const secondSector = kind === 0 ? (firstSector + neighbor) % 4 :
+        kind === 1 ? (firstSector + 2) % 4 : firstSector;
+      const first = firstSector % 2 === 0 ? slope : 180 - slope;
+      const second = kind === 0 ? 180 - first : first;
+      return {slope, kind, firstJunction, firstSector, secondJunction, secondSector, first, second};
+    });
+  }
+
   function makeRound() {
+    if (mode === 'detect' || mode === 'code') return makeCrossingRound();
     if (mode === 'estimate') {
       const smaller = Array.from({length:34}, (_, i) => 15 + i * 5);
       const reflex = Array.from({length:17}, (_, i) => 190 + i * 10);
@@ -187,7 +219,47 @@
       '<rect x="-11" y="-3" width="22" height="8" rx="3" fill="#ffdf95"/></g>';
   }
 
+  function crossingDrawing() {
+    const {slope, firstJunction, firstSector, secondJunction, secondSector, first, second} = crossing;
+    const boundaries = [0, slope, 180, 180 + slope, 360];
+    const offset = y => (132 - y) / Math.tan(slope * Math.PI / 180);
+    const center = y => 180 + offset(y);
+    function sector(junction, index, label, color) {
+      const y = junction === 0 ? 78 : 186;
+      const x = center(y);
+      const polar = (angle, distance) => {
+        const rad = angle * Math.PI / 180;
+        return [x + Math.cos(rad) * distance, y - Math.sin(rad) * distance];
+      };
+      const start = boundaries[index];
+      const end = boundaries[index + 1];
+      const arc = polar(start, 32).join(' ') + ' A 32 32 0 0 0 ' + polar(end, 32).join(' ');
+      const [lx, ly] = polar((start + end) / 2, 53);
+      return '<path d="M ' + x + ' ' + y + ' L ' + arc + ' Z" fill="' + color + '" fill-opacity=".26" stroke="' + color + '" stroke-width="2"/>' +
+        '<rect x="' + (lx - 25) + '" y="' + (ly - 10) + '" width="50" height="20" rx="8" fill="' + color + '"/>' +
+        '<text x="' + lx + '" y="' + (ly + 4) + '" text-anchor="middle">' + label + '</text>';
+    }
+    const labelA = mode === 'code' ? 'A ' + first + '°' : 'A';
+    const labelB = mode === 'code' ? (answered ? 'B ' + second + '°' : 'B ?') : 'B';
+    return '<path d="M 25 78 H 335 M 25 186 H 335 M ' + center(14) + ' 14 L ' + center(250) + ' 250" fill="none" stroke="#68828f" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M 25 78 H 335 M 25 186 H 335 M ' + center(14) + ' 14 L ' + center(250) + ' 250" fill="none" stroke="#f4f8fa" stroke-width="1.5"/>' +
+      sector(firstJunction, firstSector, labelA, '#89e1cd') +
+      sector(secondJunction, secondSector, labelB, '#f4d796');
+  }
+
   function showDiagram(direction) {
+    if (mode === 'detect' || mode === 'code') {
+      diagram.setAttribute('class', 'crossing');
+      diagram.setAttribute('viewBox', '0 0 360 264');
+      diagram.innerHTML = crossingDrawing();
+      const sectors = ['rechts oberhalb', 'links oberhalb', 'links unterhalb', 'rechts unterhalb'];
+      const location = (junction, sector) => sectors[sector] + ' an der ' + (junction === 0 ? 'oberen' : 'unteren') + ' Kreuzung';
+      const measurement = mode === 'code' ? ' mit ' + crossing.first + ' Grad' : '';
+      diagram.setAttribute('aria-label', 'Zwei parallele Geraden mit einer schrägen Schnittgeraden. Winkel A' +
+        measurement + ' liegt ' + location(crossing.firstJunction, crossing.firstSector) +
+        ', Winkel B liegt ' + location(crossing.secondJunction, crossing.secondSector) + '.');
+      return;
+    }
     const golf = mode === 'golf';
     const light = mode === 'light';
     diagram.setAttribute('class', golf || light ? mode : '');
@@ -221,7 +293,9 @@
   }
 
   function showTask(moveFocus) {
-    target = angles[question];
+    const isCrossing = mode === 'detect' || mode === 'code';
+    crossing = isCrossing ? angles[question] : undefined;
+    target = isCrossing ? crossing.second : angles[question];
     answered = false;
     rolling = false;
     golfDistance = 100 + Math.floor(Math.random() * 25);
@@ -230,17 +304,29 @@
     guess.max = mode === 'estimate' ? 360 : 180;
     aim.value = '';
     const golf = mode === 'golf';
-    const numericAnswer = mode === 'estimate' || mode === 'light';
+    const numericAnswer = mode === 'estimate' || mode === 'light' || mode === 'code';
+    const hasChoices = mode === 'classify' || mode === 'detect';
     guess.disabled = !numericAnswer;
-    byId('guess-label').textContent = mode === 'light' ? 'Breite des Lichtkegels' : 'Deine Schätzung';
+    byId('guess-label').textContent = mode === 'light' ? 'Breite des Lichtkegels' : mode === 'code' ? 'Winkel B' : 'Deine Schätzung';
     setGolfControls(!golf);
     submit.disabled = false;
-    [...types.children].forEach(button => { button.disabled = false; });
+    if (hasChoices) {
+      types.textContent = '';
+      types.setAttribute('aria-label', mode === 'detect' ? 'Winkelbeziehung wählen' : 'Winkelart wählen');
+      const options = mode === 'detect' ? relationships : labels;
+      options.forEach((label, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', () => check(index));
+        types.append(button);
+      });
+    }
     byId('guess-field').hidden = !numericAnswer;
     byId('aim-field').hidden = !golf;
-    types.hidden = mode !== 'classify';
+    types.hidden = !hasChoices;
     diagram.hidden = false;
-    submit.hidden = mode === 'classify';
+    submit.hidden = hasChoices;
     submit.textContent = golf ? 'Schlagen' : 'Prüfen';
     next.hidden = true;
     feedback.textContent = '';
@@ -273,12 +359,20 @@
     if (answered) return;
     answered = true;
     const difference = Math.abs(target - guessValue);
-    const kind = classify(target);
-    const correct = mode === 'classify' ? guessValue === kind : difference <= (mode === 'light' ? 0 : 10);
+    const kind = mode === 'detect' ? crossing.kind : classify(target);
+    const choice = mode === 'classify' || mode === 'detect';
+    const correct = choice ? guessValue === kind : difference <= (mode === 'estimate' ? 10 : 0);
     if (correct) score++;
     showProgress();
     const result = correct ? 'Gut gemacht! +1 Punkt.' : 'Diesmal kein Punkt.';
-    feedback.textContent = mode === 'classify'
+    if (mode === 'detect' || mode === 'code') {
+      const rule = relationships[crossing.kind] + '. ' + reasons[crossing.kind];
+      const calculation = crossing.kind === 0
+        ? '180° − ' + crossing.first + '° = ' + crossing.second + '°.'
+        : 'B = A = ' + crossing.second + '°.';
+      feedback.textContent = result + ' ' + rule + (mode === 'code' ? ' ' + calculation : '');
+      if (mode === 'code') showDiagram();
+    } else feedback.textContent = mode === 'classify'
       ? result + ' ' + labels[kind] + ' (' + target + '°).'
       : mode === 'light' ? result + ' ' + (lightStart + target) + '° − ' + lightStart + '° = ' + target + '°.'
         : result + ' Zielwinkel: ' + target + '°. Abweichung: ' + difference + '°.';
@@ -359,16 +453,9 @@
   }
 
   modeButtons.forEach(button => button.addEventListener('click', () => startRound(button.dataset.mode, true)));
-  labels.forEach((label, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
-    button.addEventListener('click', () => check(index));
-    types.append(button);
-  });
   byId('form').addEventListener('submit', event => {
     event.preventDefault();
-    if (mode === 'estimate' || mode === 'light') check(guess.valueAsNumber);
+    if (mode === 'estimate' || mode === 'light' || mode === 'code') check(guess.valueAsNumber);
     if (mode === 'golf') shoot();
   });
   next.addEventListener('click', () => {

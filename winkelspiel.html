@@ -107,11 +107,12 @@
   const drawingRotations = [0, 35, 75];
   const golfTolerance = 5;
   const labels = ['Nullwinkel', 'Spitzer Winkel', 'Rechter Winkel', 'Stumpfer Winkel', 'Gestreckter Winkel', 'Vollwinkel'];
-  const relationships = ['Nebenwinkel', 'Wechselwinkel', 'Stufenwinkel'];
+  const relationships = ['Nebenwinkel', 'Wechselwinkel', 'Stufenwinkel', 'Scheitelwinkel'];
   const reasons = [
     'Die markierten Winkel liegen nebeneinander an einer Geraden und ergeben zusammen 180°.',
     'Die Winkel liegen an verschiedenen Kreuzungen auf gegenüberliegenden Seiten der schrägen Geraden. An Parallelen sind sie gleich groß.',
-    'Die Winkel liegen an beiden Kreuzungen in derselben Lage. An Parallelen sind sie gleich groß.'
+    'Die Winkel liegen an beiden Kreuzungen in derselben Lage. An Parallelen sind sie gleich groß.',
+    'Die Winkel liegen sich am selben Schnittpunkt gegenüber. Scheitelwinkel sind gleich groß.'
   ];
   const tasks = {
     estimate: ['Schätze die Größe des Winkels.', 'Ein Punkt bei höchstens 10° Abweichung.'],
@@ -151,9 +152,10 @@
       const firstJunction = Math.floor(Math.random() * 2);
       const firstSector = Math.floor(Math.random() * 4);
       const neighbor = Math.random() < .5 ? 1 : 3;
-      const secondJunction = kind === 0 ? firstJunction : 1 - firstJunction;
-      const secondSector = kind === 0 ? (firstSector + neighbor) % 4 :
-        kind === 1 ? (firstSector + 2) % 4 : firstSector;
+      const sameJunction = kind === 0 || kind === 3;
+      const secondJunction = sameJunction ? firstJunction : 1 - firstJunction;
+      const sectorStep = kind === 0 ? neighbor : kind === 2 ? 0 : 2;
+      const secondSector = (firstSector + sectorStep) % 4;
       const first = firstSector % 2 === 0 ? slope : 180 - slope;
       const second = kind === 0 ? 180 - first : first;
       return {slope, kind, firstJunction, firstSector, secondJunction, secondSector, first, second};

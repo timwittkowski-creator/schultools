@@ -35,7 +35,22 @@
   .ball { fill:#fff; stroke:#a4b9af; stroke-width:1; }
   .field { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
   input[type=number] { width:6rem; padding:.4rem; min-height:44px; border:1px solid #728891; border-radius:8px; }
+  .feedback-area { position:relative; }
   #feedback { min-height:1.5em; margin:.65rem 0; }
+  #feedback.success { padding:.65rem .85rem; border-inline-start:4px solid var(--mint); border-radius:8px; background:#183d38; color:#e4fff5; }
+  #confetti { position:absolute; inset:0; pointer-events:none; }
+  #confetti span {
+    position:absolute; inset-inline-start:26px; top:12px; width:7px; height:10px;
+    border-radius:2px; background:var(--piece-color);
+    animation:confetti-burst .75s ease-out both;
+  }
+  @keyframes confetti-burst {
+    0% { opacity:0; transform:translate(0,0) scale(.5); }
+    15% { opacity:1; }
+    55% { opacity:1; transform:translate(var(--spread), -36px) rotate(var(--turn)); }
+    100% { opacity:0; transform:translate(var(--spread), 6px) rotate(var(--turn)); }
+  }
+  @media (prefers-reduced-motion: reduce) { #confetti { display:none; } }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -65,7 +80,10 @@
         <label for="aim">Schlagwinkel</label><input id="aim" type="number" inputmode="numeric" min="0" max="180" step="1" required disabled><span aria-hidden="true">°</span>
       </div>
       <div id="types" role="group" aria-label="Winkelart wählen" hidden></div>
-      <p id="feedback" role="status"></p>
+      <div class="feedback-area">
+        <p id="feedback" role="status"></p>
+        <div id="confetti" aria-hidden="true"></div>
+      </div>
       <div class="actions">
         <button id="submit" class="primary" type="submit">Prüfen</button>
         <button id="next" class="primary" type="button" hidden>Weiter</button>
@@ -81,6 +99,7 @@
   const guess = byId('guess');
   const aim = byId('aim');
   const feedback = byId('feedback');
+  const confetti = byId('confetti');
   const submit = byId('submit');
   const next = byId('next');
   const types = byId('types');
@@ -292,6 +311,27 @@
     submit.disabled = disabled;
   }
 
+  function resetFeedback() {
+    feedback.textContent = '';
+    feedback.classList.remove('success');
+    confetti.replaceChildren();
+  }
+
+  function celebrate() {
+    feedback.classList.add('success');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const colors = ['#89e1cd', '#f4d796', '#ffb69e', '#d2bcff'];
+    for (let i = 0; i < 12; i++) {
+      const piece = document.createElement('span');
+      piece.style.setProperty('--piece-color', colors[i % colors.length]);
+      piece.style.setProperty('--spread', (i * 13 - 38) + 'px');
+      piece.style.setProperty('--turn', (i % 2 === 0 ? 1 : -1) * (90 + i * 22) + 'deg');
+      piece.addEventListener('animationend', () => piece.remove(), {once:true});
+      confetti.append(piece);
+    }
+  }
+
   function showTask(moveFocus) {
     const isCrossing = mode === 'detect' || mode === 'code';
     crossing = isCrossing ? angles[question] : undefined;
@@ -329,7 +369,7 @@
     submit.hidden = hasChoices;
     submit.textContent = golf ? 'Schlagen' : 'Prüfen';
     next.hidden = true;
-    feedback.textContent = '';
+    resetFeedback();
     byId('task').textContent = tasks[mode][0];
     byId('hint').textContent = tasks[mode][1];
     showProgress();
@@ -376,6 +416,7 @@
       ? result + ' ' + labels[kind] + ' (' + target + '°).'
       : mode === 'light' ? result + ' ' + (lightStart + target) + '° − ' + lightStart + '° = ' + target + '°.'
         : result + ' Zielwinkel: ' + target + '°. Abweichung: ' + difference + '°.';
+    if (correct) celebrate();
     guess.disabled = true;
     [...types.children].forEach(button => { button.disabled = true; });
     advanceButton();
@@ -402,6 +443,7 @@
         score++;
         showProgress();
         feedback.textContent = 'Eingelocht! Zielrichtung: ' + target + '°. Abweichung: ' + difference + '°.';
+        celebrate();
         advanceButton();
       } else {
         setGolfControls(false);
@@ -447,7 +489,7 @@
     byId('aim-field').hidden = true;
     aim.disabled = true;
     types.hidden = true;
-    feedback.textContent = '';
+    resetFeedback();
     next.textContent = 'Neue Runde';
     byId('task').focus();
   }

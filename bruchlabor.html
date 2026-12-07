@@ -32,8 +32,13 @@
   .fraction span:first-child { display:block; width:100%; padding:0 .2em .12em; border-bottom:2px solid currentColor; }
   .fraction span:last-child { padding:.12em .2em 0; }
   .equation { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:clamp(.65rem,3vw,1.3rem); color:var(--purple); font-size:clamp(1.45rem,6vw,2.25rem); }
-  .entries { display:flex; flex-wrap:wrap; gap:.8rem; }
-  .entries label { display:grid; gap:.25rem; font-weight:700; }
+  .difficulty { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin:.5rem 0 1rem; font-weight:700; }
+  .difficulty select { min-height:44px; padding:.35rem .7rem; border:1px solid var(--edge); border-radius:8px; background:white; color:var(--ink); font:inherit; }
+  .entries { display:grid; width:max-content; justify-items:stretch; gap:.35rem; }
+  .entries label { display:grid; grid-template-columns:4.7rem 5.3rem; align-items:center; gap:.75rem; font-weight:700; }
+  .entries input { width:100%; text-align:center; }
+  .fraction-rule { width:5.3rem; justify-self:end; border-top:3px solid var(--ink); }
+  #feedback .fraction { margin-inline:.15em; }
   input { width:7rem; min-height:44px; font-size:1.2rem; padding:.35rem .5rem; border:1px solid var(--edge); border-radius:8px; background:white; color:var(--ink); }
   #feedback { min-height:1.5em; margin:.8rem 0; }
   #feedback[data-result] { padding:.65rem .85rem; border-radius:9px; background:#ffedc3; }
@@ -52,6 +57,10 @@
     <button type="button" data-mode="build" aria-pressed="false">Brüche legen</button>
     <button type="button" data-mode="scale" aria-pressed="false">Erweitern und kürzen</button>
   </nav>
+  <div class="difficulty">
+    <label for="difficulty">Schwierigkeit</label>
+    <select id="difficulty"><option value="intro">Einstieg</option><option value="challenge">Knifflig</option></select>
+  </div>
   <section id="board" aria-labelledby="task">
     <p id="progress"></p>
     <h2 id="task" tabindex="-1"></h2>
@@ -60,8 +69,9 @@
     <p id="selection" class="mosaic" role="status" hidden></p>
     <form id="form">
       <div id="entries" class="entries">
-        <label>Zähler<input id="numerator" type="number" inputmode="numeric" min="0" max="100" step="1" required></label>
-        <label>Nenner<input id="denominator" type="number" inputmode="numeric" min="1" max="100" step="1" required></label>
+        <label>Zähler<input id="numerator" type="number" inputmode="numeric" min="0" max="999" step="1" required></label>
+        <span class="fraction-rule" aria-hidden="true"></span>
+        <label>Nenner<input id="denominator" type="number" inputmode="numeric" min="1" max="999" step="1" required></label>
       </div>
       <p id="feedback" role="status"></p>
       <div class="actions">
@@ -96,7 +106,28 @@
       [2, 5, 4, 'expand'], [15, 20, 5, 'reduce']
     ]
   };
-  let mode, step, score, puzzle, answered;
+  const challengeExercises = {
+    recognize: [
+      [3, 8, 'circle'], [5, 12, 'grid'], [4, 9, 'bar'], [7, 10, 'circle'], [5, 8, 'grid'],
+      [8, 12, 'circle'], [7, 9, 'grid'], [9, 12, 'bar'], [11, 16, 'grid'], [11, 12, 'circle']
+    ],
+    build: [
+      [5, 12], [7, 10], [5, 9], [9, 16], [11, 12], [8, 15], [13, 16], [11, 15], [13, 20], [17, 20]
+    ],
+    scale: [
+      [5, 8, 6, 'expand'], [35, 56, 7, 'reduce'], [7, 9, 8, 'expand'], [48, 72, 8, 'reduce'],
+      [8, 11, 9, 'expand'], [54, 81, 9, 'reduce'], [11, 15, 7, 'expand'], [66, 90, 6, 'reduce'],
+      [13, 18, 12, 'expand'], [84, 132, 12, 'reduce']
+    ]
+  };
+  const difficulty = byId('difficulty');
+  let mode, step, score, puzzle, answered, round;
+
+  function isMarked(i, n, d) {
+    return difficulty.value === 'challenge'
+      ? Math.floor((i + 1) * n / d) > Math.floor(i * n / d)
+      : i < n;
+  }
 
   function fraction(n, d) {
     return '<span class="fraction" role="img" aria-label="' + n + ' durch ' + d + '"><span>' + n + '</span><span>' + d + '</span></span>';
@@ -109,7 +140,7 @@
     };
     const pieces = Array.from({length:d}, (_, i) =>
       '<path d="M 80 80 L ' + point(i) + ' A 73 73 0 0 1 ' + point(i + 1) +
-      ' Z" fill="' + (i < n ? 'var(--piece)' : 'white') + '" stroke="var(--edge)" stroke-width="2"/>'
+      ' Z" fill="' + (isMarked(i, n, d) ? 'var(--piece)' : 'white') + '" stroke="var(--edge)" stroke-width="2"/>'
     ).join('');
     return '<svg viewBox="0 0 160 160" role="img" aria-label="In gleich große Teile unterteilter Kreis mit markierter Fläche">' + pieces + '</svg>';
   }
@@ -131,7 +162,7 @@
           tile.setAttribute('aria-pressed', String(tile.getAttribute('aria-pressed') === 'false'));
           selection.textContent = markedTiles() + ' von ' + d + ' Feldern markiert';
         });
-      } else if (i < n) tile.classList.add('filled');
+      } else if (isMarked(i, n, d)) tile.classList.add('filled');
       grid.append(tile);
     }
     picture.append(grid);
@@ -142,11 +173,11 @@
   }
 
   function showProgress() {
-    byId('progress').textContent = 'Aufgabe ' + (step + 1) + ' von ' + exercises[mode].length + ' · Punkte: ' + score;
+    byId('progress').textContent = 'Aufgabe ' + (step + 1) + ' von ' + round.length + ' · Punkte: ' + score;
   }
 
   function showTask(focus) {
-    puzzle = exercises[mode][step];
+    puzzle = round[step];
     const [n, d, detail, operation] = puzzle;
     answered = false;
     picture.replaceChildren();
@@ -161,7 +192,9 @@
     delete feedback.dataset.result;
     if (mode === 'recognize') {
       byId('task').textContent = 'Welcher Bruch ist markiert?';
-      byId('hint').textContent = 'Zähle die violetten Teile für den Zähler und alle gleich großen Teile für den Nenner. Gib den Bruch so an, wie er im Bild zu sehen ist.';
+      byId('hint').textContent = difficulty.value === 'challenge'
+        ? 'Gib den Bruch so an, wie er im Bild zu sehen ist. Achte auf die verteilten Markierungen.'
+        : 'Zähle die violetten Teile für den Zähler und alle gleich großen Teile für den Nenner. Gib den Bruch so an, wie er im Bild zu sehen ist.';
       if (detail === 'circle') picture.innerHTML = circle(n, d);
       else tileGrid(n, d, detail, false);
     } else if (mode === 'build') {
@@ -182,6 +215,7 @@
 
   function startRound(selected, focus) {
     mode = selected;
+    round = (difficulty.value === 'challenge' ? challengeExercises : exercises)[mode];
     step = score = 0;
     tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode)));
     showTask(focus);
@@ -200,29 +234,29 @@
     const correct = actualN === expectedN && actualD === expectedD;
     if (correct) score++;
     const equivalent = !correct && actualN * expectedD === expectedN * actualD;
-    let explanation = expectedN + ' von ' + expectedD + ' Teilen sind markiert. Das ist ' + expectedN + '/' + expectedD + '.';
+    let explanation = expectedN + ' von ' + expectedD + ' Teilen sind markiert. Das ist ' + fraction(expectedN, expectedD) + '.';
     if (mode === 'scale') {
       const sign = operation === 'expand' ? ' × ' : ' ÷ ';
       explanation = n + sign + detail + ' = ' + expectedN + ' und ' + d + sign + detail + ' = ' + expectedD +
-        '. Ergebnis: ' + expectedN + '/' + expectedD + '.';
+        '. Ergebnis: ' + fraction(expectedN, expectedD) + '.';
       picture.querySelector('.equation').innerHTML = fraction(n, d) + '<span aria-hidden="true">→</span>' + fraction(expectedN, expectedD);
     } else if (mode === 'build' && !correct) {
-      explanation = 'Du hast ' + actualN + ' Felder markiert. Für ' + n + '/' + d + ' brauchst du ' + n + ' von ' + d + ' Feldern.';
+      explanation = 'Du hast ' + actualN + ' Felder markiert. Für ' + fraction(n, d) + ' brauchst du ' + n + ' von ' + d + ' Feldern.';
     }
     feedback.dataset.result = correct ? 'correct' : 'review';
     const intro = correct ? 'Genau! +1 Punkt. ' : equivalent ? 'Dein Bruch hat denselben Wert. Hier ist diese Schreibweise gefragt. ' : 'Schau dir die Lösung an. ';
-    feedback.textContent = intro + explanation;
+    feedback.innerHTML = intro + explanation;
     picture.querySelectorAll('button').forEach(tile => { tile.disabled = true; });
     numerator.disabled = denominator.disabled = true;
     showProgress();
     submit.hidden = true;
     next.hidden = false;
-    next.textContent = step + 1 === exercises[mode].length ? 'Ergebnis anzeigen' : 'Nächste Aufgabe';
+    next.textContent = step + 1 === round.length ? 'Ergebnis anzeigen' : 'Nächste Aufgabe';
     next.focus();
   });
 
   next.addEventListener('click', () => {
-    const total = exercises[mode].length;
+    const total = round.length;
     if (step === total) startRound(mode, true);
     else if (++step < total) showTask(true);
     else {
@@ -238,6 +272,7 @@
   });
 
   tabs.forEach(tab => tab.addEventListener('click', () => startRound(tab.dataset.mode, true)));
+  difficulty.addEventListener('change', () => startRound(mode, true));
   startRound('recognize', false);
 </script>
 </body>

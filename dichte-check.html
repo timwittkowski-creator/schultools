@@ -60,7 +60,7 @@ const RUBRICS={
  o:["Die Masse der Hälfte ist halb so groß.","Das Volumen der Hälfte ist halb so groß.","Die Dichte bleibt gleich, weil sich Masse und Volumen im gleichen Verhältnis ändern."],
  p:["Ich messe die Masse mit einer Waage.","Ich lese den Wasserstand vor und nach vollständigem Eintauchen im Messzylinder ab.","Ich berechne das Volumen als Differenz der Wasserstände (ml = cm³).","Ich teile die Masse durch das Volumen (Ergebnis in g/cm³)."]
 };
-const GRADE_THRESHOLDS=null;
+const GRADE_THRESHOLDS=[{"grade":1,"min":87},{"grade":2,"min":73},{"grade":3,"min":59},{"grade":4,"min":45},{"grade":5,"min":18},{"grade":6,"min":0}];
 const all=stations.flatMap(s=>s.qs).map(q=>Object.assign(q,{points:POINTS[q.id],rubric:RUBRICS[q.id]}));
 const automatic=all.filter(q=>q.type!=="reflection"),reflections=all.filter(q=>q.type==="reflection"),maxPoints=all.reduce((a,q)=>a+q.points,0);
 const initial=q=>({value:"",status:"",first:null,hint:false,model:false,submitted:null,selected:q.type==="reflection"?q.rubric.map(()=>false):null,graded:false});

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#262451"><title>Körperlabor – Würfel &amp; Quader · Schultools</title>
+<style>
+:root{color-scheme:light;--ink:#252852;--muted:#626886;--bg:#f6f7ff;--line:#e2e3f2;--accent:#5d4bc9;--dark:#4433a5;--soft:#eeebff;--shadow:0 10px 24px #3539700b;--green:#087d62;--red:#b54435}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 2% 5%,#e0f6ff,transparent 35%),radial-gradient(ellipse at 98% 20%,#fff0d4,transparent 40%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body[data-mode="surface"]{--accent:#087b78;--dark:#065c60;--soft:#e2f7f1}body[data-mode="volume"]{--accent:#b45317;--dark:#904212;--soft:#fff1d8}body[data-mode="units"]{--accent:#2869b7;--dark:#1e4d92;--soft:#e8f2ff}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #377fdb;outline-offset:3px}[hidden]{display:none!important}a{color:inherit;text-decoration:none}.top{background:#262451;color:white}.top-inner{max-width:1250px;margin:auto;padding:13px clamp(14px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;font-size:23px;letter-spacing:-.05em}.brand span{color:#8ce4d1}.back{font-size:13px;color:#e3e3fb}.back:hover{text-decoration:underline}main{max-width:1250px;margin:auto;padding:19px clamp(14px,4vw,40px) 36px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px;border:1px solid #e3dcf9;border-radius:22px;background:linear-gradient(115deg,#e9e9ff 0,#f6efff 56%,#fff0ce 100%);box-shadow:var(--shadow);margin-bottom:15px}.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:850;color:#5d50b4}h1{font-size:clamp(29px,4.6vw,52px);letter-spacing:-.06em;line-height:1.04;margin:5px 0 7px}h2{font-size:clamp(20px,2.4vw,27px);letter-spacing:-.035em;margin:0}h3{font-size:16px;margin:0}p{margin:0}.subtitle{font-size:15px;color:#575c80}.score{flex:none;padding:10px 14px;border:1px solid #f1d791;border-radius:14px;background:#fff9e6;display:flex;gap:10px;align-items:center;color:#81510c;white-space:nowrap}.star{color:#ba7b13;font-size:27px;line-height:1}.score b{font-size:22px;display:block;line-height:1.15}.score small{font-size:12px}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:15px}.mode{--mode:#5d4bc9;--m-dark:#4433a5;--m-soft:#eeebff;--m-border:#d1c7f7;display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--m-border);border-radius:16px;background:var(--m-soft);padding:11px 12px;min-height:75px;box-shadow:0 4px 0 #34386912;transition:transform .15s,background .15s}.mode[data-mode="surface"]{--mode:#087b78;--m-dark:#065c60;--m-soft:#e2f7f1;--m-border:#b2e0d5}.mode[data-mode="volume"]{--mode:#b45317;--m-dark:#904212;--m-soft:#fff1d8;--m-border:#f3d09a}.mode[data-mode="units"]{--mode:#2869b7;--m-dark:#1e4d92;--m-soft:#e8f2ff;--m-border:#c0d8f6}.mode[aria-pressed="true"]{background:linear-gradient(130deg,var(--mode),var(--m-dark));border-color:var(--m-dark);color:white;box-shadow:0 4px 0 var(--m-dark);transform:translateY(-2px)}.mode:hover:not([aria-pressed="true"]){transform:translateY(-2px)}.mode-icon{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:11px;background:white;color:var(--mode);font-size:20px;font-weight:900;box-shadow:0 2px 0 #292b4720}.mode b{display:block;font-size:15px;line-height:1.3}.mode small{display:block;font-size:12px;opacity:.86;line-height:1.3;margin-top:3px}
+.workspace{display:grid;grid-template-columns:minmax(232px,.83fr) minmax(0,2fr);gap:15px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2.4vw,24px);box-shadow:var(--shadow);min-width:0;border-top:5px solid var(--accent)}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:13px}.small{font-size:13px;color:var(--muted);margin-top:3px}.settings h2{font-size:19px}.settings .small{margin-bottom:12px}.choices{display:grid;gap:7px}.choice{min-height:45px;padding:8px 11px;text-align:left;border:2px solid #e0e0ee;background:#fafaff;border-radius:11px;font-size:14px;font-weight:770;color:#565681;box-shadow:0 2px 0 #ebebf3}.choice:hover{border-color:var(--accent)}.choice[aria-pressed="true"]{background:var(--accent);color:white;border-color:var(--dark);box-shadow:0 3px 0 var(--dark)}.tipbox{padding:13px;background:var(--soft);border:1px solid #e2e2f2;border-radius:12px;margin-top:15px;font-size:14px;line-height:1.5}.tipbox b{color:var(--accent)}.tipbox p{margin-top:5px;white-space:pre-line}.help-toggle{border:0;background:transparent;color:var(--accent);padding:8px 0 0;font-weight:750;font-size:13px;display:block;text-align:left}.statline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px;font-size:13px;color:var(--muted)}.statline strong{color:var(--ink)}.progress{height:9px;border-radius:99px;background:#edecf6;overflow:hidden;margin-top:7px}.progress span{height:100%;display:block;background:linear-gradient(90deg,#9688ef,var(--accent));border-radius:99px;transition:width .25s}.pill{font-size:12px;border-radius:999px;background:var(--soft);color:var(--accent);padding:6px 10px;font-weight:800;white-space:nowrap}.btn{border:0;border-radius:11px;background:var(--accent);color:#fff;padding:11px 16px;font-weight:800;box-shadow:0 3px 0 var(--dark);min-height:43px;line-height:1.25;transition:transform .14s,filter .14s}.btn:hover:not(:disabled){filter:brightness(.95);transform:translateY(-1px)}.btn:active:not(:disabled){transform:translateY(2px);box-shadow:none}.btn.secondary{background:#fff;border:1.5px solid #d5d7eb;color:var(--ink);box-shadow:0 2px 0 #e1e2ef}.btn.small-btn{padding:8px 12px;min-height:36px;font-size:13px}.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px}
+.question-box{padding:14px 14px 12px;background:var(--soft);border:1px solid #e2def7;border-radius:16px;text-align:center}.q-title{font-size:clamp(17px,2.4vw,23px);font-weight:840;letter-spacing:-.02em;line-height:1.35}.q-detail{font-size:14px;color:#505674;margin-top:4px}.figure{position:relative;background:radial-gradient(circle at center,#fff 0%,#f8f8ff 75%);border:1px solid #e2def7;border-radius:14px;margin-top:10px;height:clamp(210px,34vh,310px);display:flex;align-items:center;justify-content:center;overflow:hidden}.figure canvas{width:100%;height:100%;display:block}.figure.no-figure{height:auto;min-height:115px;padding:14px}.conversion{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font-size:clamp(24px,4vw,40px);font-weight:900;letter-spacing:-.045em}.conversion .from,.conversion .to{background:#fff;border:1.5px solid #c5d9f9;border-radius:13px;padding:11px 15px;box-shadow:0 3px 0 #dce8f9;min-width:100px}.conversion .from{color:#2869b7}.conversion .to{color:#52648c}.conversion .arrow{color:#4881c6;font-weight:700;font-size:30px}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}.zone{min-height:79px;border:2px solid #9ed5bd;background:#effbf4;border-radius:14px;color:#08734e;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 8px;transition:background .16s,transform .15s,border .15s;box-shadow:0 3px 0 #b6e0c8}.zone.no{background:#fff4ec;color:#a73d2a;border-color:#edb8a3;box-shadow:0 3px 0 #f3cbb9}.zone:hover:not(:disabled){transform:translateY(-2px);background:#d8f6e5}.zone.no:hover:not(:disabled){background:#ffe5d9}.zone .mark{font-size:29px;font-weight:900;line-height:1}.zone b{font-size:19px}.zone small{font-size:12px;display:block}.zone.chosen{box-shadow:inset 0 0 0 2px currentColor}.zone.actual{box-shadow:inset 0 0 0 2px #08734e;background:#e1f8ea;color:#08734e;border-color:#08734e}.zone:disabled{opacity:1}.answer-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:13px}.answer-label{font-size:13px;font-weight:750;color:#565d80;display:block;margin-bottom:5px}.answer-box{display:flex;align-items:center;border:2px solid #cfd2e8;border-radius:12px;background:#fff;overflow:hidden}.answer-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #8f84ea22}.answer-box input{width:100%;min-width:0;border:0;padding:10px 12px;background:transparent;outline:none!important;font-size:25px;font-weight:850;line-height:1.2}.answer-box .unit{padding:7px 12px;background:var(--soft);font-size:21px;font-weight:850;color:var(--accent);align-self:stretch;display:grid;place-items:center;white-space:nowrap}.answer-box.good{border-color:#269b6a;background:#effbf4}.answer-box.bad{border-color:#d97c65;background:#fff5ee}.answer-form .btn{min-height:52px}.instruction{font-size:12px;color:var(--muted);margin-top:7px;text-align:center}.feedback{border-radius:12px;padding:11px 13px;background:#f3f4fb;color:#4d5274;font-size:14px;min-height:49px;margin-top:12px;border:1px solid #e5e6f4}.feedback.good{color:#116246;background:#e2f8eb;border-color:#bce6ce}.feedback.bad{color:#983328;background:#fff0e8;border-color:#f1cbb9}.feedback strong{display:block;font-weight:850;margin-bottom:3px}.feedback .detail{display:block}.feedback.neutral{background:#f4f3fc}.round-summary{background:linear-gradient(120deg,var(--soft),#f8f8ff);border:1px solid #d8d1fa;padding:27px 18px;border-radius:17px;text-align:center;min-height:270px;display:flex;flex-direction:column;justify-content:center;align-items:center}.summary-icon{font-size:44px;line-height:1}.round-summary h3{font-size:24px;letter-spacing:-.03em;margin:6px 0}.summary-score{font-size:49px;font-weight:900;color:var(--accent);letter-spacing:-.06em;margin:7px 0}.review{font-size:14px;color:var(--muted);margin:7px 0}.round-summary .btn{margin-top:8px}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
+@media(min-width:1000px){.workspace{grid-template-columns:minmax(250px,.82fr) minmax(0,2fr)}.panel{padding:23px}}@media(max-width:850px){.workspace{grid-template-columns:1fr}.settings{padding:14px}.settings .small{margin-bottom:9px}.settings h2{font-size:17px}.choices{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}.choice{text-align:center;min-height:39px;font-size:13px;padding:6px}.tipbox{margin-top:10px}.statline{margin-top:10px}.hero{padding:15px 19px}.mode{padding:10px 7px;min-height:63px;gap:6px}.mode b{font-size:13px}.mode small{display:none}.mode-icon{width:30px;height:30px;font-size:17px}.panel{border-radius:17px}.figure{height:250px}}
+@media(max-width:480px){main{padding:12px 10px 24px}.top-inner{padding:10px 12px}.brand{font-size:20px}.back{font-size:12px}.hero{padding:13px 10px;gap:5px;align-items:flex-start}.hero h1{font-size:30px}.eyebrow{font-size:10px}.subtitle{font-size:13px}.score{padding:5px 7px;gap:5px;border-radius:10px}.score .star{font-size:18px}.score b{font-size:17px}.score small{font-size:10px}.modes{gap:5px;margin-bottom:11px;grid-template-columns:repeat(2,minmax(0,1fr))}.mode{gap:5px;padding:7px 6px;min-height:48px;justify-content:flex-start}.mode-icon{width:26px;height:26px;font-size:15px;border-radius:7px}.mode b{font-size:12px}.workspace{gap:10px}.panel{padding:12px}.panel-head{margin-bottom:9px}.settings .small{font-size:12px}.choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.choice{font-size:12px;padding:5px 3px;min-height:38px}.tipbox{font-size:13px;padding:8px}.statline{margin-top:9px}.figure{height:215px}.question-box{padding:10px 8px}.q-detail{font-size:12px}.pill{font-size:10px;padding:5px 7px}.zone{min-height:67px;gap:6px}.zone b{font-size:16px}.zone small{font-size:10px}.zone .mark{font-size:24px}.zones{gap:7px}.btn{font-size:14px;padding:10px 12px}.feedback{padding:10px 11px;font-size:13px}.answer-form{gap:6px}.answer-box input{font-size:21px;padding:10px 8px}.answer-box .unit{font-size:17px;padding:5px 7px}.answer-form .btn{min-height:46px}.conversion{gap:7px;font-size:23px}.conversion .from,.conversion .to{padding:9px 10px;min-width:75px}.conversion .arrow{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body data-mode="net"><header class="top"><div class="top-inner"><div class="brand">schul<span>tools.</span></div><a class="back" href="index.html">← Alle Schultools</a></div></header>
+<main><header class="hero"><div><div class="eyebrow">Mathematik · Klasse 6</div><h1>Körperlabor</h1><p class="subtitle">Würfel und Quader entdecken, falten und berechnen.</p></div><div class="score" aria-label="Gesammelte Sterne"><span class="star" aria-hidden="true">★</span><div><b id="stars">0</b><small>Sterne</small></div></div></header>
+<nav class="modes" aria-label="Übungsbereich">
+<button class="mode" data-mode="net" aria-pressed="true"><span class="mode-icon" aria-hidden="true">⊞</span><span><b>Netze erkennen</b><small>Falten oder nicht?</small></span></button>
+<button class="mode" data-mode="surface" aria-pressed="false"><span class="mode-icon" aria-hidden="true">a²</span><span><b>Oberfläche</b><small>Würfel im Kopf berechnen</small></span></button>
+<button class="mode" data-mode="volume" aria-pressed="false"><span class="mode-icon" aria-hidden="true">V</span><span><b>Rauminhalt</b><small>Würfel und Quader</small></span></button>
+<button class="mode" data-mode="units" aria-pressed="false"><span class="mode-icon" aria-hidden="true">³</span><span><b>Volumeneinheiten</b><small>Einheiten umrechnen</small></span></button>
+</nav>
+<div class="workspace">
+<aside class="panel settings"><h2 id="settingsTitle">Was möchtest du üben?</h2><p id="settingsDesc" class="small">Wähle die Netzart.</p><div class="choices" id="choices" role="group" aria-labelledby="settingsTitle"></div>
+<div class="tipbox"><b id="tipTitle">Merksatz</b><p id="tipContent" hidden></p><button id="tipToggle" type="button" class="help-toggle" aria-expanded="false">Tipp anzeigen ↓</button></div>
+<div class="statline"><strong id="progressLabel">Aufgabe 1 von 20</strong><span id="roundScore">0 richtig</span></div><div class="progress" role="progressbar" aria-label="Bearbeitete Aufgaben" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="progressBar"><span id="progressFill" style="width:0%"></span></div>
+<div class="actions"><button id="restart" class="btn secondary small-btn" type="button">↻ Neue Runde</button></div></aside>
+<section class="panel exercise"><div class="panel-head"><div><h2 id="exerciseTitle">Netzdetektiv</h2><p class="small" id="exerciseDesc">Stell dir vor, du faltest die Flächen.</p></div><span class="pill" id="questionPill">Würfel</span></div>
+<div id="play">
+<div class="question-box"><div aria-live="polite" aria-atomic="true"><div class="q-title" id="question">Kann man daraus einen Würfel falten?</div><p class="q-detail" id="qDetail"></p></div>
+<div class="figure" id="figure"><canvas id="canvas" role="img" aria-label="Anordnung von sechs Flächen" width="600" height="300"></canvas><div id="conversion" class="conversion" hidden><div class="from" id="convFrom"></div><span class="arrow" aria-hidden="true">=</span><div class="to" id="convTo"></div></div></div></div>
+<div class="zones" id="netAnswers" role="group" aria-label="Antwort auswählen">
+<button type="button" class="zone yes" id="yes"><span class="mark" aria-hidden="true">✓</span><span><b>Ja</b><small>Das ist ein Netz.</small></span></button>
+<button type="button" class="zone no" id="no"><span class="mark" aria-hidden="true">×</span><span><b>Nein</b><small>Das ist kein Netz.</small></span></button></div>
+<form id="numberForm" class="answer-form" hidden><div><label class="answer-label" for="answer">Dein Ergebnis</label><div class="answer-box" id="answerBox"><input id="answer" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="24" placeholder="Zahl eingeben"><span class="unit" id="answerUnit">cm²</span></div></div><button id="check" type="submit" class="btn">Prüfen ✓</button></form>
+<p class="instruction" id="instruction">Tippe auf Ja oder Nein. Nach dem Feedback erscheint automatisch die nächste Aufgabe.</p><div class="feedback neutral" id="feedback" role="status" aria-live="polite">Entscheide dich für eine Antwort.</div>
+</div>
+<div class="round-summary" id="summary" hidden><div class="summary-icon" aria-hidden="true">🏆</div><h3>Runde geschafft!</h3><div class="summary-score" id="summaryScore"></div><p id="summaryText"></p><p class="review" id="summaryReview"></p><button class="btn" type="button" id="again">Neue Runde starten ↻</button></div>
+</section>
+</div><p class="foot">Schultools · Klasse 6 · Üben ohne Anmeldung. Die Sterne gelten für diese Sitzung.</p></main>
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:6,useGrouping:true}).format(n);
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rand(0,a.length-1)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+const key=(x,y)=>x+','+y;
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+function normalize(shape){let minX=Math.min(...shape.map(p=>p[0])),minY=Math.min(...shape.map(p=>p[1]));return shape.map(([x,y])=>[x-minX,y-minY]).sort((a,b)=>a[1]-b[1]||a[0]-b[0])}
+const shapeKey=s=>normalize(s).map(p=>p.join(',')).join(';');
+function transformed(shape,i){return normalize(shape.map(([x,y])=>{if(i>=4)x=-x;for(let j=0;j<i%4;j++)[x,y]=[-y,x];return [x,y]}))}
+function canonical(shape){return Array.from({length:8},(_,i)=>shapeKey(transformed(shape,i))).sort()[0]}
+function hexominoes(){let shapes=[[[0,0]]];for(let size=1;size<6;size++){let next=new Map();for(let s of shapes){let have=new Set(s.map(p=>key(...p)));for(let [x,y] of s)for(let [dx,dy] of DIRS){let p=[x+dx,y+dy];if(have.has(key(...p)))continue;let c=canonical([...s,p]);if(!next.has(c))next.set(c,c.split(';').map(p=>p.split(',').map(Number)))}}shapes=[...next.values()]}return shapes}
+const neg=v=>v.map(x=>-x),vs=v=>v.join(',');
+function fold(o,dx,dy){let {u,v,n}=o;if(dx===1)return {u:neg(n),v,n:u};if(dx===-1)return{u:n,v,n:neg(u)};if(dy===1)return{u,v:neg(n),n:v};return{u,v:n,n:neg(v)}}
+function orientation(shape){let cells=new Map(shape.map(p=>[key(...p),p]));let first=shape[0],start=key(...first),out=new Map([[start,{u:[1,0,0],v:[0,1,0],n:[0,0,1]}]]),queue=[first];for(let p of queue){let o=out.get(key(...p));for(let [dx,dy] of DIRS){let q=[p[0]+dx,p[1]+dy],k=key(...q);if(!cells.has(k))continue;let f=fold(o,dx,dy);if(out.has(k)){let old=out.get(k);if(vs(old.u)!==vs(f.u)||vs(old.v)!==vs(f.v)||vs(old.n)!==vs(f.n))return null}else{out.set(k,f);queue.push(q)}}}return out.size===shape.length?out:null}
+function isCubeNet(shape){let o=orientation(shape);return !!o&&new Set([...o.values()].map(v=>vs(v.n))).size===6}
+function rectangleNet(shape,dimensions){let orient=orientation(shape);if(!orient)return null;let cells=new Map(shape.map(p=>[key(...p),p]));let first=shape[0],k0=key(...first),axis=v=>dimensions[v.findIndex(x=>x!==0)],rectFor=k=>{let o=orient.get(k);return {w:axis(o.u),h:axis(o.v)}};let out=new Map([[k0,{x:0,y:0,...rectFor(k0),p:first}]]),queue=[first];
+ for(let p of queue){let r=out.get(key(...p));for(let [dx,dy] of DIRS){let q=[p[0]+dx,p[1]+dy],k=key(...q);if(!cells.has(k))continue;let dims=rectFor(k),x=r.x+(dx===1?r.w:dx===-1?-dims.w:0),y=r.y+(dy===1?r.h:dy===-1?-dims.h:0);if(out.has(k)){let old=out.get(k);if(old.x!==x||old.y!==y)return null}else{out.set(k,{x,y,...dims,p:q});queue.push(q)}}}
+ let arr=[...out.values()];for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++){let a=arr[i],b=arr[j],ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(ox>0&&oy>0)return null;if((ox===0&&oy>0)||(oy===0&&ox>0)){let dist=Math.abs(a.p[0]-b.p[0])+Math.abs(a.p[1]-b.p[1]);if(dist!==1)return null}}
+ let minX=Math.min(...arr.map(r=>r.x)),minY=Math.min(...arr.map(r=>r.y));return arr.map(r=>({x:r.x-minX,y:r.y-minY,w:r.w,h:r.h}));
+}
+const HEX=hexominoes(),VALID=HEX.filter(isCubeNet),INVALID=HEX.filter(s=>!isCubeNet(s));
+const CUBOID_GOOD=[],CUBOID_BAD=[],CUBOID_SEEN=new Set();
+for(let s of HEX){for(let i=0;i<8;i++){let t=transformed(s,i);for(let dims of [[2,3,4],[2,4,3],[3,2,4],[3,4,2],[4,2,3],[4,3,2],[2,2,3],[2,3,2]]){let r=rectangleNet(t,dims);if(r){let list=isCubeNet(s)?CUBOID_GOOD:CUBOID_BAD;let rk=r.map(x=>[x.x,x.y,x.w,x.h].join(',')).sort().join(';');if(!CUBOID_SEEN.has(rk)){CUBOID_SEEN.add(rk);list.push({rects:r,key:rk})}}}}}
+function netQuestion(type,yes,used){
+ if(type==='cube'){let pool=yes?VALID:INVALID;let available=pool.filter(s=>!used.has('cube:'+canonical(s)));if(!available.length){for(let s of pool)used.delete('cube:'+canonical(s));available=pool}let shape=pick(available);used.add('cube:'+canonical(shape));let t=transformed(shape,rand(0,7));return {kind:'net',type,yes,rects:t.map(([x,y])=>({x,y,w:1,h:1})),reason:yes?'Beim Falten entstehen genau sechs verschiedene Würfelflächen.':orientation(t)?'Beim Falten würden sich mindestens zwei Flächen überdecken.':'Die Flächenanordnung lässt sich nicht zu einem Würfel schließen.'}}
+ let pool=yes?CUBOID_GOOD:CUBOID_BAD,available=pool.filter(q=>!used.has('cuboid:'+q.key));if(!available.length)available=pool;let q=pick(available);used.add('cuboid:'+q.key);return {kind:'net',type,yes,rects:q.rects,reason:yes?'Die sechs Rechteckflächen lassen sich ohne Überdeckung zu einem Quader schließen.':'Beim Falten würden mindestens zwei Rechteckflächen dieselbe Seite bedecken.'};
+}
+const units=['mm','cm','dm','m'];
+function surfaceRound(){let result=[],used=new Set();for(let i=0;i<20;i++){let a,unit,k;do{a=rand(1,i<10?5:6);unit=pick(units);k=a+unit}while(used.has(k));used.add(k);result.push({kind:'surface',a,unit,answer:6*a*a})}return result}
+function volumeRound(option){let result=[],used=new Set();for(let i=0;i<20;i++){
+ let type=option==='mixed'?(i<4?'blocks':pick(['cube','cuboid'])):option, a,b,c,unit,key;
+ let count=0;do{a=rand(1,i<10?4:5);if(type==='cube'){b=c=a}else{b=rand(1,i<10?4:5);c=rand(1,i<10?3:4);if(type==='cuboid'&&a===b&&b===c)c=c===4?3:c+1}unit=type==='blocks'?'cm':pick(units);key=type+','+a+','+b+','+c+unit;count++}while(used.has(key)&&count<100);
+ used.add(key);result.push({kind:'volume',type,a,b,c,unit,answer:a*b*c});
+ }return result}
+const FACTORS={'mm³':1,'cm³':1000,'dm³':1000000,'m³':1000000000,'ml':1000,'l':1000000};
+function unitRound(option){let result=[],seen=new Set();for(let i=0;i<20;i++){
+ let from,to,input,answer,id;
+ do{
+ if(option==='liter'){
+ let pairs=[['ml','l'],['l','ml'],['cm³','ml'],['ml','cm³'],['dm³','l'],['l','dm³'],['cm³','l'],['l','cm³'],['dm³','ml'],['ml','dm³']];[from,to]=pick(pairs)
+ }else{let us=['mm³','cm³','dm³','m³'],j=rand(0,2);[from,to]=rand(0,1)?[us[j],us[j+1]]:[us[j+1],us[j]]}
+ let f=FACTORS[from]/FACTORS[to];if(f<1){input=(i>=10&&option!=='whole'&&rand(0,1)?rand(1,99)*100:rand(1,9)*1000)}else if(f>1){input=(i>=10&&option!=='whole'&&rand(0,1)?rand(1,49)/10:rand(1,9))}else input=rand(1,50);
+ answer=Math.round(input*f*1e6)/1e6;id=from+to+input;
+ }while(seen.has(id));seen.add(id);result.push({kind:'units',from,to,input,answer});
+ }return result}
+function makeRound(mode,option){if(mode==='net'){let used=new Set();if(option==='mixed'){let mixed=['cube','cuboid'].flatMap(t=>Array.from({length:10},(_,i)=>netQuestion(t,i<5,used)));return shuffle(mixed)}let labels=shuffle(Array(10).fill(true).concat(Array(10).fill(false)));return labels.map(yes=>netQuestion(option,yes,used))}if(mode==='surface')return surfaceRound();if(mode==='volume')return volumeRound(option);return unitRound(option)}
+function readNumber(s){s=s.trim().replace(/\s/g,'');if(!/^\d+(?:[.,]\d+)?$/.test(s))return null;let n=Number(s.replace(',','.'));return Number.isFinite(n)?n:null}
+
+const OPTIONS={
+ net:[['cube','Würfelnetze'],['cuboid','Quadernetze'],['mixed','Würfel & Quader gemischt']],
+ surface:[['cube','Würfel · Kantenlängen 1–6']],
+ volume:[['blocks','Einheitswürfel zählen'],['cube','Volumen von Würfeln'],['cuboid','Volumen von Quadern'],['mixed','Alle gemischt']],
+ units:[['whole','Kubikeinheiten · ganze Zahlen'],['mixed','Kubikeinheiten · mit Kommazahlen'],['liter','Liter & Milliliter']]
+};
+const INFO={
+ net:{title:'Netzdetektiv',desc:'Stell dir vor, du faltest die Flächen.',settings:'Wähle die Netzart.',tip:'Ein Körpernetz hat sechs zusammenhängende Flächen. Beim Falten müssen alle sechs Seiten des Körpers genau einmal bedeckt sein. Beim Quader müssen zusätzlich die passenden Flächen zusammenpassen.'},
+ surface:{title:'Oberflächen-Kopfrechnen',desc:'Berechne den Oberflächeninhalt des Würfels.',settings:'Kleine Zahlen für das Kopfrechnen.',tip:'Ein Würfel besteht aus sechs gleich großen Quadraten. Eine Fläche hat den Inhalt a · a. Für die gesamte Oberfläche gilt: O = 6 · a · a = 6 · a².'},
+ volume:{title:'Rauminhalt berechnen',desc:'Wie viel Platz nimmt der Körper ein?',settings:'Wähle eine Übungsform.',tip:'Das Volumen gibt an, wie viel Raum ein Körper einnimmt. Ein Einheitswürfel mit 1 cm Kantenlänge hat 1 cm³. Quader: V = Länge · Breite · Höhe. Würfel: V = a · a · a = a³.'},
+ units:{title:'Einheiten umrechnen',desc:'Rechne in die gesuchte Volumeneinheit um.',settings:'Wähle deinen Zahlenbereich.',tip:'Zwischen benachbarten Kubikeinheiten liegt der Faktor 1000: m³ → dm³ → cm³ → mm³. In kleinere Einheiten: · 1000. In größere Einheiten: : 1000. 1 dm³ = 1 l und 1 cm³ = 1 ml.'}
+};
+const sessions={};let mode='net',stars=0,helpOpen=false,timer=null;
+function session(){return sessions[mode]}
+function newSession(m,option){return {option,round:makeRound(m,option),index:0,correct:0,answered:false,finished:false,last:null,draft:'',errors:{}}}
+function question(){let s=session();return s.round[Math.min(s.index,s.round.length-1)]}
+function cancelTimer(){if(timer!==null){clearTimeout(timer);timer=null}}
+function addStar(){stars++;$('stars').textContent=String(stars)}
+function setFeedback(kind,title='',detail=''){let el=$('feedback');el.className='feedback '+kind;el.replaceChildren();if(title){let label=document.createElement('strong');label.textContent=title;el.append(label)}if(detail){let text=document.createElement('span');text.className='detail';text.textContent=detail;el.append(text)}}
+function settings(){
+ let s=session(),info=INFO[mode];$('settingsDesc').textContent=info.settings;$('exerciseTitle').textContent=info.title;$('exerciseDesc').textContent=info.desc;$('choices').replaceChildren();
+ for(let [value,label] of OPTIONS[mode]){if(mode==='surface'){let b=document.createElement('div');b.className='choice';b.textContent=label;$('choices').append(b);continue}let b=document.createElement('button');b.type='button';b.className='choice';b.textContent=label;b.setAttribute('aria-pressed',String(value===s.option));b.addEventListener('click',()=>{if(value!==session().option)startRound(value)});$('choices').append(b)}
+ renderTip();progress();
+}
+function renderTip(){$('tipContent').textContent=INFO[mode].tip;$('tipContent').hidden=!helpOpen;$('tipToggle').textContent=helpOpen?'Tipp ausblenden ↑':'Tipp anzeigen ↓';$('tipToggle').setAttribute('aria-expanded',String(helpOpen))}
+function progress(){let s=session(),done=s.finished?s.round.length:s.index+(s.answered?1:0);$('progressLabel').textContent=s.finished?'Runde abgeschlossen':'Aufgabe '+(s.index+1)+' von '+s.round.length;$('roundScore').textContent=s.correct+' richtig';$('progressFill').style.width=(done/s.round.length*100)+'%';$('progressBar').setAttribute('aria-valuenow',String(done))}
+function startRound(option=session().option){cancelTimer();sessions[mode]=newSession(mode,option);settings();renderQuestion()}
+function setMode(m){if(!OPTIONS[m])return;if(m===mode&&sessions[m])return;cancelTimer();mode=m;helpOpen=false;if(!sessions[m])sessions[m]=newSession(m,m==='volume'?'mixed':OPTIONS[m][0][0]);document.body.dataset.mode=m;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));settings();renderQuestion()}
+function bodyName(q){return q.type==='cube'?'Würfel':'Quader'}
+function resultUnit(q){return q.kind==='surface'?q.unit+'²':q.kind==='volume'?q.unit+'³':q.to}
+function renderQuestion(){
+ let s=session(),q=question();if(s.finished){showSummary();return}
+ $('play').hidden=false;$('summary').hidden=true;$('figure').classList.toggle('no-figure',q.kind==='units');$('canvas').hidden=q.kind==='units';$('conversion').hidden=q.kind!=='units';
+ $('netAnswers').hidden=q.kind!=='net';$('numberForm').hidden=q.kind==='net';$('yes').className='zone yes';$('no').className='zone no';$('yes').disabled=false;$('no').disabled=false;
+ $('yes').removeAttribute('aria-pressed');$('no').removeAttribute('aria-pressed');$('answerBox').className='answer-box';$('answer').value=s.draft||'';$('answer').disabled=false;$('check').disabled=false;
+ if(q.kind==='net'){
+  $('questionPill').textContent=bodyName(q)+'netz';$('question').textContent=q.type==='cube'?'Kann man daraus einen Würfel falten?':'Kann man daraus einen Quader (kein Würfel) falten?';$('qDetail').textContent='Betrachte die Anordnung der sechs Flächen.';$('canvas').setAttribute('aria-label',q.type==='cube'?'Sechs verbundene Quadrate in einer Netzanordnung.':'Sechs verbundene Rechtecke in einer Netzanordnung.');
+  $('instruction').textContent='Tippe auf Ja oder Nein. Nach dem Feedback erscheint automatisch die nächste Aufgabe.';
+ }else if(q.kind==='surface'){
+  $('questionPill').textContent='Würfel';$('question').textContent='Berechne den Oberflächeninhalt.';$('qDetail').textContent='Kantenlänge a = '+q.a+' '+q.unit;$('canvas').setAttribute('aria-label','Würfel mit Kantenlänge '+q.a+' '+q.unit);
+ }else if(q.kind==='volume'){
+  $('questionPill').textContent=q.type==='blocks'?'Einheitswürfel':bodyName(q);$('question').textContent=q.type==='blocks'?'Wie viele Einheitswürfel bilden den Körper?':'Berechne das Volumen des '+(q.type==='cube'?'Würfels':'Quaders')+'.';
+  $('qDetail').textContent=q.type==='blocks'?'Jeder kleine Würfel hat 1 cm³ Volumen. Der Körper ist vollständig gefüllt.':q.type==='cube'?'Kantenlänge a = '+q.a+' '+q.unit:'Länge '+q.a+' '+q.unit+' · Breite '+q.b+' '+q.unit+' · Höhe '+q.c+' '+q.unit;
+  $('canvas').setAttribute('aria-label',(q.type==='blocks'?'Körper aus Einheitswürfeln':'Dreidimensionale Darstellung')+' mit Länge '+q.a+', Breite '+q.b+' und Höhe '+q.c);
+ }else{
+  $('questionPill').textContent='Umrechnen';$('question').textContent='Rechne in die gesuchte Einheit um.';$('qDetail').textContent='Gib nur die Zahl ein; die Einheit ist bereits angegeben.';$('convFrom').textContent=fmt(q.input)+' '+q.from;$('convTo').textContent='? '+q.to;
+ }
+ if(q.kind!=='net'){$('answerUnit').textContent=resultUnit(q);$('instruction').textContent='Gib dein Ergebnis ein und prüfe es. Bei Kommazahlen verwende ein Komma. Danach geht es automatisch weiter.';}
+ setFeedback('neutral','',q.kind==='net'?'Entscheide dich für eine Antwort.':'Rechne im Kopf und trage dein Ergebnis ein.');progress();
+ if(q.kind!=='units')drawQuestion();
+ if(s.answered){renderAnswered();scheduleNext()}
+}
+function feedbackReason(q){
+ if(q.kind==='net')return q.reason;
+ if(q.kind==='surface')return 'O = 6 · '+q.a+' · '+q.a+' = '+fmt(q.answer)+' '+resultUnit(q)+'.';
+ if(q.kind==='volume')return (q.type==='blocks'?'In jeder Schicht liegen '+q.a+' · '+q.b+' Würfel. Es gibt '+q.c+' Schichten. ':'')+'V = '+q.a+' · '+q.b+' · '+q.c+' = '+fmt(q.answer)+' '+resultUnit(q)+'.';
+ let factor=FACTORS[q.from]/FACTORS[q.to],why=factor>1?'Multipliziere mit '+fmt(factor)+'.':factor<1?'Dividiere durch '+fmt(1/factor)+'.':'Die Einheiten sind gleich groß.';
+ return why+' '+fmt(q.input)+' '+q.from+' = '+fmt(q.answer)+' '+q.to+'.'
+}
+function renderAnswered(){
+ let s=session(),q=question(),last=s.last;if(!last)return;
+ if(q.kind==='net'){let chosen=last.value?$('yes'):$('no'),actual=q.yes?$('yes'):$('no');chosen.classList.add('chosen');chosen.setAttribute('aria-pressed','true');actual.classList.add('actual');$('yes').disabled=true;$('no').disabled=true}
+ else{$('answerBox').classList.add(last.right?'good':'bad');$('answer').disabled=true;$('check').disabled=true}
+ let title=last.right?'✓ Genau richtig!':q.kind==='net'?'✗ Leider falsch. Richtig ist '+(q.yes?'Ja.':'Nein.'):'✗ Noch nicht richtig.';
+ setFeedback(last.right?'good':'bad',title,feedbackReason(q));progress();
+}
+function answer(value){
+ let s=session(),q=question();if(s.answered||s.finished)return;
+ let right=q.kind==='net'?value===q.yes:Math.abs(value-q.answer)<1e-8;
+ s.answered=true;s.last={right,value};if(right){s.correct++;addStar()}else{let topic=q.kind==='net'?(q.type==='cube'?'Würfelnetze':'Quadernetze'):q.kind==='surface'?'Würfeloberfläche':q.kind==='volume'?(q.type==='blocks'?'Einheitswürfel':q.type==='cube'?'Würfelvolumen':'Quadervolumen'):q.from+' → '+q.to;s.errors[topic]=(s.errors[topic]||0)+1}
+ renderAnswered();scheduleNext();
+}
+function scheduleNext(){cancelTimer();let s=session(),m=mode;if(!s.answered||s.finished)return;timer=setTimeout(()=>{timer=null;if(mode===m&&session()===s&&s.answered)nextQuestion()},s.last.right?1250:3200)}
+function nextQuestion(){let s=session();if(!s.answered||s.finished)return;cancelTimer();if(s.index+1>=s.round.length){s.finished=true;showSummary();progress();return}s.index++;s.answered=false;s.last=null;s.draft='';renderQuestion()}
+function showSummary(){let s=session();$('play').hidden=true;$('summary').hidden=false;$('questionPill').textContent='Runde geschafft';$('summaryScore').textContent=s.correct+' / '+s.round.length;$('summaryText').textContent=s.correct===20?'Perfekt! Alle Aufgaben stimmen.':s.correct>=15?'Stark! Du hast den Dreh schon raus.':'Gut geübt! Versuche es noch einmal und nutze die Tipps.';let topics=Object.entries(s.errors).sort((a,b)=>b[1]-a[1]);$('summaryReview').textContent=topics.length?'Noch einmal üben: '+topics.slice(0,3).map(x=>x[0]).join(', ')+'.':'Alle Aufgaben dieser Runde gelöst.';progress()}
+function canvasSetup(){
+ const can=$('canvas'),rect=can.getBoundingClientRect(),w=rect.width,h=rect.height;if(w<10||h<10)return null;const ratio=Math.min(3,window.devicePixelRatio||1);can.width=Math.round(w*ratio);can.height=Math.round(h*ratio);let ctx=can.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);ctx.lineJoin='round';ctx.lineCap='round';return {ctx,w,h};
+}
+function drawNet(ctx,w,h,rects,type){
+ let maxX=Math.max(...rects.map(r=>r.x+r.w)),maxY=Math.max(...rects.map(r=>r.y+r.h));
+ const scale=Math.min((w-32)/maxX,(h-32)/maxY,type==='cube'?86:48);
+ let ox=(w-maxX*scale)/2,oy=(h-maxY*scale)/2;
+ ctx.lineWidth=2;ctx.strokeStyle='#5145aa';
+ for(let r of rects){let x=ox+r.x*scale,y=oy+r.y*scale,rw=r.w*scale,rh=r.h*scale;let g=ctx.createLinearGradient(x,y,x+rw,y+rh);g.addColorStop(0,'#e1d7ff');g.addColorStop(1,'#b3a5f2');ctx.fillStyle=g;ctx.fillRect(x,y,rw,rh);ctx.strokeRect(x,y,rw,rh)}
+}
+function drawBlock(ctx,w,h,q){
+ let a=q.a,b=q.kind==='surface'?a:q.b,c=q.kind==='surface'?a:q.c,blocks=q.type==='blocks',surface=q.kind==='surface',cube=surface||q.type==='cube';
+ let raw=(x,y,z)=>[(x-y)*.88,(x+y)*.44-z];
+ let points=[];for(let x of [0,a])for(let y of [0,b])for(let z of [0,c])points.push(raw(x,y,z));let xmin=Math.min(...points.map(p=>p[0])),xmax=Math.max(...points.map(p=>p[0])),ymin=Math.min(...points.map(p=>p[1])),ymax=Math.max(...points.map(p=>p[1]));
+ let xpad=w<400?68:128,ypad=blocks?28:65,scale=Math.min((w-xpad)/(xmax-xmin),(h-ypad)/(ymax-ymin),110),ox=(w-(xmax-xmin)*scale)/2-xmin*scale-(blocks?0:8),oy=(h-(ymax-ymin)*scale)/2-ymin*scale-(blocks?0:8);
+ let P=(x,y,z)=>{let [u,v]=raw(x,y,z);return[ox+u*scale,oy+v*scale]};
+ function poly(p,fill){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=surface?'#247a72':'#9a591e';ctx.lineWidth=2;ctx.stroke()}
+ function line(p,q,alpha=.72){ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.strokeStyle=surface?'rgba(26,104,97,'+alpha+')':'rgba(135,72,18,'+alpha+')';ctx.lineWidth=1.3;ctx.stroke()}
+ const col=surface?['#a8e8d9','#67b8b2','#dcfff4']:['#ffc66d','#e9a14d','#ffecb4'];
+ poly([P(0,b,0),P(a,b,0),P(a,b,c),P(0,b,c)],col[0]);
+ poly([P(a,0,0),P(a,b,0),P(a,b,c),P(a,0,c)],col[1]);
+ poly([P(0,0,c),P(a,0,c),P(a,b,c),P(0,b,c)],col[2]);
+ if(blocks){for(let x=1;x<a;x++){line(P(x,b,0),P(x,b,c));line(P(x,0,c),P(x,b,c))}for(let y=1;y<b;y++){line(P(a,y,0),P(a,y,c));line(P(0,y,c),P(a,y,c))}for(let z=1;z<c;z++){line(P(0,b,z),P(a,b,z));line(P(a,0,z),P(a,b,z))}return}
+ function label(text,pos,dx,dy){let x=pos[0]+dx,y=pos[1]+dy;ctx.font='800 '+(w<400?12:15)+'px system-ui,sans-serif';let tw=ctx.measureText(text).width+14,th=w<400?23:27;x=Math.max(tw/2+3,Math.min(w-tw/2-3,x));y=Math.max(th/2+3,Math.min(h-th/2-3,y));ctx.fillStyle='#ffffff';ctx.strokeStyle=surface?'#a1d9cb':'#ecc790';ctx.lineWidth=1;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-tw/2,y-th/2,tw,th,7);else ctx.rect(x-tw/2,y-th/2,tw,th);ctx.fill();ctx.stroke();ctx.fillStyle=surface?'#17665f':'#855018';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x,y)}
+ label((cube?'a = ':'')+a+' '+q.unit,P(a/2,b,0),-8,20);
+ if(!cube){label(b+' '+q.unit,P(a,b/2,0),10,20);label(c+' '+q.unit,P(a,0,c/2),w<400?22:34,-2)}
+}
+function drawQuestion(){let s=session();if(!s||s.finished||question().kind==='units')return;let setup=canvasSetup();if(!setup)return;let {ctx,w,h}=setup,q=question();if(q.kind==='net')drawNet(ctx,w,h,q.rects,q.type);else drawBlock(ctx,w,h,q)}
+$('tipToggle').addEventListener('click',()=>{helpOpen=!helpOpen;renderTip()});$('restart').addEventListener('click',()=>startRound());$('again').addEventListener('click',()=>startRound());
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+$('yes').addEventListener('click',()=>answer(true));$('no').addEventListener('click',()=>answer(false));
+$('answer').addEventListener('input',()=>{let s=session();if(!s.answered)s.draft=$('answer').value});
+$('numberForm').addEventListener('submit',e=>{e.preventDefault();let s=session();if(s.answered)return;let n=readNumber($('answer').value);if(n===null){setFeedback('neutral','Gib eine gültige Zahl ein.','Zum Beispiel 24 oder 2,5. Die Einheit ist schon angegeben.');return}answer(n)});
+if(typeof ResizeObserver!=='undefined'){new ResizeObserver(drawQuestion).observe($('figure'))}else window.addEventListener('resize',drawQuestion);
+setMode('net');
+</script></body></html>

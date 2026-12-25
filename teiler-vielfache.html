@@ -28,13 +28,13 @@
 <section class="panel exercise" id="sortPanel" aria-label="Zahlen sortieren">
 <div class="panel-head"><div><h2>Zahlen sortieren</h2><p class="small">Entscheide, ob die Zahl ohne Rest teilbar ist.</p></div><span class="pill" id="sortPill">Durch 2</span></div>
 <div id="sortPlay">
-<div class="prompt"><p class="prompt-label" id="question">Ist diese Zahl durch 2 teilbar?</p><div class="number-card" id="numberCard" aria-label="Zahlenkarte"><span class="big" id="questionNumber">24</span><span class="grab" id="grabText">⋮⋮ Zieh die Karte</span></div></div>
+<div class="prompt" aria-live="polite" aria-atomic="true"><p class="prompt-label" id="question">Ist diese Zahl durch 2 teilbar?</p><div class="number-card" id="numberCard" aria-label="Zahlenkarte"><span class="big" id="questionNumber">24</span><span class="grab" id="grabText">⋮⋮ Zieh die Karte</span></div></div>
 <div class="zones" role="group" aria-label="Antwort auswählen">
 <button type="button" class="zone yes" id="yesZone" data-answer="true"><span class="mark" aria-hidden="true">✓</span><b>Teilbar</b><small>ohne Rest</small></button>
 <button type="button" class="zone no" id="noZone" data-answer="false"><span class="mark" aria-hidden="true">×</span><b>Nicht teilbar</b><small>mit Rest</small></button>
-</div><p class="instruction">Ziehe die Zahl in ein Feld oder tippe direkt auf das passende Feld.</p>
+</div><p class="instruction">Ziehe die Zahl in ein Feld oder tippe darauf. Nach dem Feedback erscheint automatisch die nächste Zahl.</p>
 <div id="sortFeedback" class="feedback neutral" role="status" aria-live="polite">Entscheide dich für eine der beiden Antworten.</div>
-<div class="actions"><button id="nextSort" class="btn" type="button" disabled>Weiter →</button></div>
+
 </div>
 <div class="round-summary" id="sortSummary" hidden><div class="summary-icon" aria-hidden="true">🏆</div><h3>Runde geschafft!</h3><div class="summary-score" id="summaryScore">0 / 20</div><p id="summaryMessage"></p><p class="review" id="summaryReview"></p><button class="btn" type="button" id="againSort">Neue Runde starten ↻</button></div>
 </section>
@@ -102,6 +102,12 @@ let mode='sort',stars=0,helpOpen=false;
 let sortRule=2,questions=createRound(sortRule),qIndex=0,answered=false,sortCorrect=0,sortWrongRules=new Map(),finished=false;
 let multiBase=6,multiAwards=false,multiValues=['','','','',''],multiStates=null;
 let gridBase=6,selected=new Set(),gridChecked=false,gridAward=false;
+let advanceTimer=null,sortAnswerRight=false;
+function cancelAdvance(){if(advanceTimer!==null){clearTimeout(advanceTimer);advanceTimer=null}}
+function queueAdvance(expectedMode,delay,action){cancelAdvance();if(mode!==expectedMode)return;advanceTimer=setTimeout(()=>{advanceTimer=null;if(mode===expectedMode)action()},delay)}
+function scheduleSort(){if(answered&&!finished)queueAdvance('sort',sortAnswerRight?1100:2600,nextQuestion)}
+function scheduleMulti(){if(multiStates?.every(Boolean))queueAdvance('multiples',2200,()=>{startMulti(differentBase(multiBase));renderSettings()})}
+function scheduleGrid(){if(gridChecked&&gridStats(selected,gridBase).complete)queueAdvance('grid',2800,()=>{startGrid(differentBase(gridBase));renderSettings()})}
 function addStar(){stars++;$('stars').textContent=String(stars)}
 function feedback(id,kind,title,detail=''){let el=$(id);el.className='feedback '+kind;el.replaceChildren();if(title){let label=document.createElement('strong');label.textContent=title;el.append(label)}if(detail){let text=document.createElement('span');text.className='detail';text.textContent=detail;el.append(text)}}
 function selectedBase(){return mode==='sort'?sortRule:mode==='multiples'?multiBase:gridBase}
@@ -131,11 +137,11 @@ function choose(n){
 }
 function setMode(m){
  if(!['sort','multiples','grid'].includes(m))return;
- mode=m;helpOpen=false;document.body.dataset.mode=m;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+ cancelAdvance();mode=m;helpOpen=false;document.body.dataset.mode=m;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
  $('sortPanel').hidden=m!=='sort';$('multiPanel').hidden=m!=='multiples';$('gridPanel').hidden=m!=='grid';
  renderSettings();
- if(m==='sort'){if(finished)showSummary();else{renderProgress();renderTip()}}
- else if(m==='multiples')renderMulti();else renderGrid();
+ if(m==='sort'){if(finished)showSummary();else{renderProgress();renderTip();scheduleSort()}}
+ else if(m==='multiples'){renderMulti();scheduleMulti()}else{renderGrid();scheduleGrid()}
 }
 function renderProgress(){
  $('progressLabel').textContent=finished?'Runde abgeschlossen':'Aufgabe '+(qIndex+1)+' von '+questions.length;
@@ -143,18 +149,17 @@ function renderProgress(){
  $('progressFill').style.width=(done/questions.length*100)+'%';$('progressBar').setAttribute('aria-valuenow',String(done));
 }
 function startRound(rule=sortRule){
- sortRule=rule;questions=createRound(rule);qIndex=0;answered=false;sortCorrect=0;sortWrongRules=new Map();finished=false;clearDrag();renderQuestion();renderSettings();
+ cancelAdvance();sortRule=rule;questions=createRound(rule);qIndex=0;answered=false;sortCorrect=0;sortWrongRules=new Map();finished=false;clearDrag();renderQuestion();renderSettings();
 }
 function renderQuestion(){
  const q=questions[qIndex];if(!q)return;answered=false;
  $('sortPlay').hidden=false;$('sortSummary').hidden=true;$('sortPill').textContent=sortRule==='mixed'?'Gemischt · durch '+q.d:'Durch '+q.d;$('question').textContent='Ist diese Zahl durch '+q.d+' teilbar?';$('questionNumber').textContent=fmt(q.n);$('grabText').textContent='⋮⋮ Zieh die Karte';$('numberCard').classList.remove('answered');
  $('yesZone').className='zone yes';$('noZone').className='zone no';for(let z of [$('yesZone'),$('noZone')]){z.disabled=false;z.removeAttribute('aria-pressed');z.querySelector('small').textContent=z.dataset.answer==='true'?'ohne Rest':'mit Rest'}
- $('nextSort').disabled=true;$('nextSort').textContent=qIndex===questions.length-1?'Auswertung →':'Weiter →';
  feedback('sortFeedback','neutral','','Entscheide dich für eine der beiden Antworten.');renderProgress();renderTip();
 }
 function answerSort(yes){
  if(answered||finished)return;
- const q=questions[qIndex];answered=true;const right=yes===q.yes;
+ const q=questions[qIndex];answered=true;const right=yes===q.yes;sortAnswerRight=right;
  if(right){sortCorrect++;addStar()}else sortWrongRules.set(q.d,(sortWrongRules.get(q.d)||0)+1);
  let chosen=yes?$('yesZone'):$('noZone'),actual=q.yes?$('yesZone'):$('noZone');
  chosen.classList.add('chosen');chosen.setAttribute('aria-pressed','true');chosen.querySelector('small').textContent=fmt(q.n)+' · deine Antwort';actual.classList.add('actual');
@@ -162,9 +167,9 @@ function answerSort(yes){
  $('yesZone').disabled=true;$('noZone').disabled=true;$('numberCard').classList.add('answered');$('grabText').textContent='Zugeordnet';
  const reasoning=explanation(q.n,q.d)+' '+fmt(q.n)+(q.yes?' ist ':' ist nicht ')+'durch '+q.d+' teilbar.';
  feedback('sortFeedback',right?'good':'bad',right?'✓ Genau richtig!':'Noch nicht ganz richtig.',reasoning);
- $('nextSort').disabled=false;renderProgress();
+ renderProgress();scheduleSort();
 }
-function nextQuestion(){if(!answered||finished)return;if(qIndex+1>=questions.length){finished=true;showSummary();renderProgress()}else{qIndex++;renderQuestion()}}
+function nextQuestion(){cancelAdvance();if(!answered||finished)return;if(qIndex+1>=questions.length){finished=true;showSummary();renderProgress()}else{qIndex++;renderQuestion()}}
 function showSummary(){
  $('sortPlay').hidden=true;$('sortSummary').hidden=false;$('sortPill').textContent='Runde geschafft';$('summaryScore').textContent=sortCorrect+' / '+questions.length;
  $('summaryMessage').textContent=sortCorrect===20?'Perfekt! Du hast alle Zahlen richtig zugeordnet.':sortCorrect>=15?'Stark! Du kennst die Regeln schon ziemlich gut.':'Gut geübt! Starte noch eine Runde und nutze bei Bedarf den Regeltipp.';
@@ -190,30 +195,30 @@ $('numberCard').addEventListener('pointercancel',clearDrag);
 $('numberCard').addEventListener('lostpointercapture',clearDrag);
 function buildSequence(){
  let container=$('sequenceInputs');container.replaceChildren();
- for(let i=0;i<5;i++){let label=document.createElement('label'),input=document.createElement('input'),status=document.createElement('span');label.textContent=(i+1)+'. Vielfaches';input.type='text';input.inputMode='numeric';input.autocomplete='off';input.maxLength=4;input.id='multi'+i;input.setAttribute('aria-label',(i+1)+'. positives Vielfaches');input.value=multiValues[i];status.id='multiStatus'+i;status.setAttribute('aria-live','polite');label.append(input,status);input.addEventListener('input',()=>{multiValues[i]=input.value;multiStates=null;for(let j=0;j<5;j++){$('multi'+j).className='';$('multi'+j).removeAttribute('aria-invalid');$('multiStatus'+j).textContent='';$('multiStatus'+j).className=''}feedback('multiFeedback','neutral','','Prüfe deine fünf Eingaben, wenn du fertig bist.')});container.append(label)}
+ for(let i=0;i<5;i++){let label=document.createElement('label'),input=document.createElement('input'),status=document.createElement('span');label.textContent=(i+1)+'. Vielfaches';input.type='text';input.inputMode='numeric';input.autocomplete='off';input.maxLength=4;input.id='multi'+i;input.setAttribute('aria-label',(i+1)+'. positives Vielfaches');input.value=multiValues[i];status.id='multiStatus'+i;status.setAttribute('aria-live','polite');label.append(input,status);input.addEventListener('input',()=>{cancelAdvance();multiValues[i]=input.value;multiStates=null;for(let j=0;j<5;j++){$('multi'+j).className='';$('multi'+j).removeAttribute('aria-invalid');$('multiStatus'+j).textContent='';$('multiStatus'+j).className=''}feedback('multiFeedback','neutral','','Prüfe deine fünf Eingaben, wenn du fertig bist.')});container.append(label)}
 }
 function renderMulti(){
  $('multiPill').textContent=multiBase+'er-Reihe';$('multiQuestion').textContent='Nenne die ersten fünf positiven Vielfachen von '+multiBase+'.';$('seqBase').textContent='?';document.querySelectorAll('.sequence-visual .arrow').forEach(a=>a.textContent='+'+multiBase+' →');buildSequence();
  if(multiStates)applyMultiStates(multiStates);
  else feedback('multiFeedback','neutral','','Trage die fünf Vielfachen der Reihe nach ein.');
 }
-function startMulti(base){multiBase=base;multiValues=['','','','',''];multiStates=null;multiAwards=false;renderMulti()}
+function startMulti(base){cancelAdvance();multiBase=base;multiValues=['','','','',''];multiStates=null;multiAwards=false;renderMulti()}
 function applyMultiStates(states){
  let count=0;states.forEach((v,i)=>{let input=$('multi'+i),status=$('multiStatus'+i);input.className=v?'good':'bad';input.setAttribute('aria-invalid',String(!v));status.className=v?'good':'bad';status.textContent=v?'✓ Richtig':'Noch prüfen';if(v)count++});
- if(count===5){feedback('multiFeedback','good','✓ Alle fünf Vielfachen stimmen!','Die Reihe lautet: '+firstMultiples(multiBase).join(', ')+'.')}else feedback('multiFeedback','bad',count+' von 5 stimmen.','Prüfe die markierten Felder. Multipliziere '+multiBase+' mit der jeweiligen Platznummer.');
+ if(count===5){feedback('multiFeedback','good','✓ Alle fünf Vielfachen stimmen!','Die Reihe lautet: '+firstMultiples(multiBase).join(', ')+'. Nächste Zahl folgt automatisch.')}else feedback('multiFeedback','bad',count+' von 5 stimmen.','Prüfe die markierten Felder. Multipliziere '+multiBase+' mit der jeweiligen Platznummer.');
  return count;
 }
 function checkMulti(e){
  e?.preventDefault();let expected=firstMultiples(multiBase);
  multiStates=multiValues.map((v,i)=>/^\d+$/.test(v.trim())&&Number(v.trim())===expected[i]);
  let count=applyMultiStates(multiStates);
- if(count===5&&!multiAwards){addStar();multiAwards=true}
+ if(count===5){if(!multiAwards){addStar();multiAwards=true}scheduleMulti()}else cancelAdvance();
 }
 function buildGrid(){
  const el=$('hundred');el.replaceChildren();for(let i=1;i<=100;i++){let b=document.createElement('button');b.className='cell';b.type='button';b.textContent=String(i);b.dataset.n=String(i);b.setAttribute('aria-label','Zahl '+i);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>toggleCell(i));el.append(b)}
 }
-function toggleCell(n){if(selected.has(n))selected.delete(n);else selected.add(n);if(gridChecked)checkGrid();else renderGrid()}
-function startGrid(base){gridBase=base;selected=new Set();gridChecked=false;gridAward=false;renderGrid()}
+function toggleCell(n){cancelAdvance();if(selected.has(n))selected.delete(n);else selected.add(n);if(gridChecked)checkGrid();else renderGrid()}
+function startGrid(base){cancelAdvance();gridBase=base;selected=new Set();gridChecked=false;gridAward=false;renderGrid()}
 function renderGrid(){
  $('gridPill').textContent=gridBase+'er-Reihe';$('gridQuestion').textContent='Markiere alle Vielfachen von '+gridBase+'.';$('selectedCount').textContent=String(selected.size);
  for(let b of $('hundred').children){let n=Number(b.dataset.n),on=selected.has(n);b.className='cell';b.setAttribute('aria-pressed',String(on));let label='Zahl '+n;
@@ -224,14 +229,14 @@ function renderGrid(){
 }
 function checkGrid(){
  gridChecked=true;renderGrid();let stats=gridStats(selected,gridBase),total=Math.floor(100/gridBase);
- if(stats.complete){feedback('gridFeedback','good','✓ Alle '+total+' Vielfachen gefunden!','Du hast keine falsche Zahl markiert. Sehr gut!');if(!gridAward){addStar();gridAward=true}}
- else feedback('gridFeedback','bad',stats.correct+' von '+total+' Vielfachen richtig markiert.',stats.wrong+' falsch markiert · '+stats.missed+' fehlen. Korrigiere die roten und gestrichelten Felder und prüfe erneut.');
+ if(stats.complete){feedback('gridFeedback','good','✓ Alle '+total+' Vielfachen gefunden!','Du hast keine falsche Zahl markiert. Sehr gut! Nächste Zahl folgt automatisch.');if(!gridAward){addStar();gridAward=true}scheduleGrid()}
+ else{cancelAdvance();feedback('gridFeedback','bad',stats.correct+' von '+total+' Vielfachen richtig markiert.',stats.wrong+' falsch markiert · '+stats.missed+' fehlen. Korrigiere die roten und gestrichelten Felder und prüfe erneut.');}
 }
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $('tipToggle').addEventListener('click',()=>{helpOpen=!helpOpen;renderTip()});
 $('yesZone').addEventListener('click',()=>answerSort(true));$('noZone').addEventListener('click',()=>answerSort(false));
-$('nextSort').addEventListener('click',nextQuestion);$('againSort').addEventListener('click',()=>startRound());$('restartSort').addEventListener('click',()=>startRound());
+$('againSort').addEventListener('click',()=>startRound());$('restartSort').addEventListener('click',()=>startRound());
 $('multiForm').addEventListener('submit',checkMulti);$('nextMulti').addEventListener('click',()=>{startMulti(differentBase(multiBase));renderSettings()});
-$('checkGrid').addEventListener('click',checkGrid);$('resetGrid').addEventListener('click',()=>{selected.clear();gridChecked=false;renderGrid()});$('nextGrid').addEventListener('click',()=>{startGrid(differentBase(gridBase));renderSettings()});
+$('checkGrid').addEventListener('click',checkGrid);$('resetGrid').addEventListener('click',()=>{cancelAdvance();selected.clear();gridChecked=false;renderGrid()});$('nextGrid').addEventListener('click',()=>{startGrid(differentBase(gridBase));renderSettings()});
 buildGrid();renderQuestion();renderSettings();renderMulti();renderGrid();setMode('sort');
 </script></body></html>

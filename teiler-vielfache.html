@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#262451"><title>Teiler &amp; Vielfache · Schultools</title>
+<style>
+:root{color-scheme:light;--ink:#252852;--muted:#636983;--line:#e1e2f1;--bg:#f4f4ff;--surface:#fff;--accent:#5d4bc9;--dark:#4433a5;--soft:#eeebff;--green:#087d62;--red:#b54435;--amber:#9b5b10;--shadow:0 10px 24px #3539700b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 2% 5%,#e0f6ff,transparent 35%),radial-gradient(ellipse at 98% 20%,#fff0d4,transparent 40%),#f7f7ff;color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body[data-mode="multiples"]{--accent:#087b78;--dark:#065c60;--soft:#e0f6f2}body[data-mode="grid"]{--accent:#b45317;--dark:#904212;--soft:#fff0d8}button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #377fdb;outline-offset:3px}[hidden]{display:none!important}a{color:inherit;text-decoration:none}.top{background:#262451;color:white}.top-inner{max-width:1250px;margin:auto;padding:13px clamp(14px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;font-size:23px;letter-spacing:-.05em}.brand span{color:#8ce4d1}.back{font-size:13px;color:#e3e3fb}.back:hover{text-decoration:underline}main{max-width:1250px;margin:auto;padding:20px clamp(14px,4vw,40px) 36px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 25px;border:1px solid #e3dcf9;border-radius:22px;background:linear-gradient(115deg,#e9e9ff 0,#f6efff 56%,#fff0ce 100%);box-shadow:var(--shadow);margin-bottom:16px}.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:850;color:#5d50b4}h1{font-size:clamp(29px,4.6vw,52px);letter-spacing:-.06em;line-height:1.04;margin:5px 0 7px}h2{font-size:clamp(20px,2.4vw,27px);letter-spacing:-.035em;margin:0}h3{font-size:16px;margin:0}p{margin:0}.subtitle{font-size:15px;color:#575c80}.score{flex:none;padding:10px 14px;border:1px solid #f1d791;border-radius:14px;background:#fff9e6;display:flex;gap:10px;align-items:center;color:#81510c;white-space:nowrap}.star{color:#ba7b13;font-size:27px;line-height:1}.score b{font-size:22px;display:block;line-height:1.15}.score small{font-size:12px}.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:15px}.mode{--mode:#5d4bc9;--m-dark:#4433a5;--m-soft:#eeebff;--m-border:#d1c7f7;display:flex;align-items:center;gap:13px;text-align:left;border:2px solid var(--m-border);border-radius:16px;background:var(--m-soft);padding:11px 14px;min-height:75px;box-shadow:0 4px 0 #34386912;transition:transform .15s,background .15s}.mode[data-mode="multiples"]{--mode:#087b78;--m-dark:#065c60;--m-soft:#e2f7f1;--m-border:#b2e0d5}.mode[data-mode="grid"]{--mode:#b45317;--m-dark:#904212;--m-soft:#fff1d8;--m-border:#f3d09a}.mode[aria-pressed="true"]{background:linear-gradient(130deg,var(--mode),var(--m-dark));border-color:var(--m-dark);color:white;box-shadow:0 4px 0 var(--m-dark);transform:translateY(-2px)}.mode:hover:not([aria-pressed="true"]){transform:translateY(-2px)}.mode-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:11px;background:white;color:var(--mode);font-size:22px;font-weight:900;box-shadow:0 2px 0 #292b4720}.mode b{display:block;font-size:15px;line-height:1.35}.mode small{display:block;font-size:12px;opacity:.86;line-height:1.3;margin-top:3px}
+.workspace{display:grid;grid-template-columns:minmax(232px,.83fr) minmax(0,2fr);gap:15px;align-items:start}.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2.5vw,25px);box-shadow:var(--shadow);min-width:0}.settings{border-top:5px solid var(--accent)}.exercise{border-top:5px solid var(--accent)}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:16px}.small{font-size:13px;color:var(--muted);margin-top:3px}.settings h2{font-size:19px}.settings .small{margin-bottom:14px}.rule-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.choice{min-height:48px;border:2px solid #e0e0ee;background:#fafaff;border-radius:11px;font-size:20px;font-weight:850;color:#565681;box-shadow:0 2px 0 #ebebf3}.choice:hover{border-color:var(--accent)}.choice[aria-pressed="true"]{background:var(--accent);color:white;border-color:var(--dark);box-shadow:0 3px 0 var(--dark)}.choice.wide{grid-column:1/-1;font-size:14px;min-height:42px}.tipbox{padding:13px;background:var(--soft);border:1px solid #e2e2f2;border-radius:12px;margin-top:17px;font-size:14px;line-height:1.5}.tipbox b{color:var(--accent)}.tipbox .note{font-size:12px;color:var(--muted);margin-top:6px}.help-toggle{border:0;background:transparent;color:var(--accent);padding:8px 0 0;font-weight:750;font-size:13px;display:block;text-align:left}.statline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px;font-size:13px;color:var(--muted)}.statline strong{color:var(--ink)}.progress{height:9px;border-radius:99px;background:#edecf6;overflow:hidden;margin-top:7px}.progress span{height:100%;display:block;background:linear-gradient(90deg,#9688ef,var(--accent));border-radius:99px;transition:width .25s}.pill{font-size:12px;border-radius:999px;background:var(--soft);color:var(--accent);padding:6px 10px;font-weight:800;white-space:nowrap}.btn{border:0;border-radius:11px;background:var(--accent);color:#fff;padding:11px 16px;font-weight:800;box-shadow:0 3px 0 var(--dark);min-height:43px;line-height:1.25;transition:transform .14s,filter .14s}.btn:hover:not(:disabled){filter:brightness(.95);transform:translateY(-1px)}.btn:active:not(:disabled){transform:translateY(2px);box-shadow:none}.btn.secondary{background:#fff;border:1.5px solid #d5d7eb;color:var(--ink);box-shadow:0 2px 0 #e1e2ef}.btn.small-btn{padding:8px 12px;min-height:36px;font-size:13px}.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:15px}.feedback{border-radius:12px;padding:12px 14px;background:#f3f4fb;color:#4d5274;font-size:14px;min-height:48px;margin-top:13px;border:1px solid #e5e6f4}.feedback.good{color:#116246;background:#e2f8eb;border-color:#bce6ce}.feedback.bad{color:#983328;background:#fff0e8;border-color:#f1cbb9}.feedback strong{display:block;font-weight:850;margin-bottom:4px}.feedback .detail{display:block}.feedback.neutral{background:#f4f3fc}.prompt{padding:18px 15px 15px;background:radial-gradient(circle at center,#fff 0%,#f2efff 75%);border:1px solid #e2def7;border-radius:17px;text-align:center}.prompt-label{font-size:14px;font-weight:700;color:#5c5983}.number-card{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;width:min(220px,100%);min-height:113px;margin:12px auto 10px;padding:14px 12px;border:2px solid #c7b9f4;border-radius:17px;background:#fff;box-shadow:0 6px 0 #c6b7ed,0 9px 16px #6150be16;cursor:grab;touch-action:none;user-select:none;transition:transform .15s,opacity .15s}.number-card .big{font-size:clamp(37px,5.5vw,56px);font-weight:900;line-height:1.12;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:#4e3db1}.number-card .grab{font-size:12px;color:#777298;font-weight:650}.number-card.dragging{opacity:.25}.number-card.answered{cursor:default;box-shadow:0 3px 0 #dad8ef}.drag-ghost{position:fixed;z-index:1000;pointer-events:none;margin:0;transform:translate(-50%,-50%) rotate(-4deg);opacity:.96;box-shadow:0 12px 30px #4e3bb440}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}.zone{min-height:105px;border:2px dashed #8acfb7;background:#effbf4;border-radius:15px;color:#08734e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 8px;transition:background .16s,transform .15s,border .15s}.zone.no{background:#fff4ec;color:#a73d2a;border-color:#edb8a3}.zone:hover:not(:disabled),.zone.over{transform:translateY(-2px);border-style:solid;background:#d8f6e5}.zone.no:hover:not(:disabled),.zone.no.over{background:#ffe5d9}.zone .mark{font-size:27px;font-weight:900;line-height:1}.zone b{font-size:17px}.zone small{font-size:12px}.zone.chosen{border-style:solid;box-shadow:inset 0 0 0 2px currentColor}.zone.actual{border-style:solid;box-shadow:inset 0 0 0 2px #08734e;background:#e1f8ea;color:#08734e}.zone:disabled{opacity:1}.instruction{font-size:13px;color:var(--muted);margin-top:9px;text-align:center}.round-summary{background:linear-gradient(120deg,#eeeaff,#f8f6ff);border:1px solid #d8d1fa;padding:24px 18px;border-radius:17px;text-align:center}.summary-icon{font-size:44px;line-height:1}.round-summary h3{font-size:24px;letter-spacing:-.03em;margin:6px 0}.summary-score{font-size:45px;font-weight:900;color:var(--accent);letter-spacing:-.06em;margin:7px 0}.review{font-size:14px;color:var(--muted);margin:7px 0}
+.sequence-visual{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:15px 0 18px;padding:18px 10px;border-radius:15px;background:linear-gradient(120deg,#e8fbf6,#effffe);border:1px solid #cbe8e2;min-height:90px}.sequence-visual .tile{min-width:50px;height:50px;display:grid;place-items:center;border:2px solid #b6e1d7;border-radius:11px;background:white;font-size:21px;font-weight:900;color:var(--accent);box-shadow:0 3px 0 #daeee7}.sequence-visual .arrow{color:#5d9d90;font-size:18px}.seq-inputs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}.seq-inputs label{display:block;text-align:center;font-size:12px;font-weight:700;color:var(--muted)}.seq-inputs input{width:100%;min-width:0;padding:13px 3px;text-align:center;font-size:clamp(17px,3vw,26px);font-weight:850;border:2px solid #d4d7e9;border-radius:11px;background:white;margin-top:5px}.seq-inputs input.good{background:#e2f8e9;border-color:#2b9b71;color:#126447}.seq-inputs input.bad{background:#fff0e8;border-color:#df977c;color:#a83b2c}.seq-inputs label span{display:block;min-height:20px;color:#666b85;font-size:11px;margin-top:5px}.seq-inputs label span.good{color:#06704e}.seq-inputs label span.bad{color:#a63a2b}
+.grid-title{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:16px;font-weight:760;margin-bottom:12px}.hundred{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;max-width:650px;margin:auto}.cell{padding:0;aspect-ratio:1;border:1.5px solid #dcddeb;background:#fafaff;font-size:clamp(12px,2vw,20px);font-weight:760;border-radius:8px;min-width:0;transition:background .12s,transform .1s;color:#4a4b70;box-shadow:0 2px 0 #e6e5ef}.cell:nth-child(10n){border-right:2px solid #bfc1db}.cell:hover{border-color:var(--accent);transform:translateY(-1px)}.cell[aria-pressed="true"]{background:#ffdf9a;color:#7a4307;border-color:#d9943a;box-shadow:0 2px 0 #bc863b}.cell.correct{background:#d6f5e1;color:#08734e;border-color:#5dbd85;box-shadow:0 2px 0 #a6dcb9}.cell.wrong{background:#ffdfd8;color:#9e342b;border-color:#d97566;box-shadow:0 2px 0 #efc3b9}.cell.missed{background:#fff7e2;border:2px dashed #dd9d41;color:#8f530c;box-shadow:none}.grid-meta{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin:10px 0;color:var(--muted);font-size:14px}.grid-meta strong{color:var(--ink)}.grid-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#5d627e;margin-top:10px}.grid-legend span{display:flex;gap:5px;align-items:center}.grid-legend i{width:12px;height:12px;border-radius:3px;background:#ffdf9a;border:1px solid #d9943a}.grid-legend .ok{background:#d6f5e1;border-color:#5dbd85}.grid-legend .wrong{background:#ffdfd8;border-color:#d97566}.grid-legend .missed{background:#fff7e2;border:1px dashed #dd9d41}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
+@media(min-width:1000px){.workspace{grid-template-columns:minmax(250px,.82fr) minmax(0,2fr)}.panel{padding:23px}.cell{max-height:60px}}
+@media(max-width:840px){.workspace{grid-template-columns:1fr}.settings{padding:15px}.settings .small{margin-bottom:9px}.settings h2{font-size:17px}.rule-buttons{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.choice{min-height:42px}.choice.wide{grid-column:auto;min-width:0;font-size:11px;padding:0 2px}.multi-buttons{grid-template-columns:repeat(6,minmax(0,1fr))}.multi-buttons .choice.wide{grid-column:span 2}.tipbox{margin-top:12px}.statline{margin-top:11px}.hero{padding:16px 19px}.mode{padding:11px 8px;min-height:64px;gap:8px}.mode b{font-size:13px}.mode small{display:none}.mode-icon{width:32px;height:32px;font-size:18px}.panel{border-radius:17px}.hundred{max-width:630px}}
+@media(max-width:480px){main{padding:12px 11px 24px}.top-inner{padding:10px 12px}.brand{font-size:20px}.back{font-size:12px}.hero{padding:14px 12px;gap:5px;align-items:flex-start}.hero h1{font-size:30px}.eyebrow{font-size:10px}.subtitle{font-size:13px}.score{padding:6px 8px;gap:5px;border-radius:10px}.score .star{font-size:18px}.score b{font-size:17px}.score small{font-size:10px}.mode{flex-direction:column;text-align:center;gap:4px;padding:7px 2px;min-height:70px;justify-content:center}.mode-icon{width:26px;height:26px;font-size:16px;border-radius:7px}.mode b{font-size:11.5px}.modes{gap:6px;margin-bottom:11px}.workspace{gap:11px}.panel{padding:12px}.rule-buttons{gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}.choice{font-size:17px;min-height:39px;border-radius:8px}.choice.wide{grid-column:1/-1;font-size:13px;min-height:35px}.multi-buttons .choice.wide{grid-column:span 1}.tipbox{font-size:13px;padding:9px}.panel-head{margin-bottom:12px}.number-card{min-height:94px}.zone{min-height:91px}.zone b{font-size:14px}.zone small{font-size:11px}.zone .mark{font-size:22px}.zones{gap:7px}.sequence-visual{gap:3px;padding:12px 4px}.sequence-visual .tile{min-width:34px;height:37px;font-size:17px}.sequence-visual .arrow{font-size:13px}.seq-inputs{gap:4px}.seq-inputs input{padding:10px 1px;font-size:19px;border-radius:8px}.seq-inputs label{font-size:11px}.hundred{gap:3px}.cell{border-radius:5px;font-size:13px;border-width:1px}.cell:nth-child(10n){border-right-width:1px}.cell.missed{border-width:1.5px}.grid-title{font-size:14px}.grid-meta{font-size:12px}.btn{font-size:14px;padding:10px 12px}.feedback{padding:10px 11px;font-size:13px}.instruction{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body data-mode="sort"><header class="top"><div class="top-inner"><div class="brand">schul<span>tools.</span></div><a class="back" href="index.html">← Alle Schultools</a></div></header>
+<main><header class="hero"><div><div class="eyebrow">Mathematik · Klasse 6</div><h1>Teiler &amp; Vielfache</h1><p class="subtitle">Knacke die Zahlenregeln und entdecke die Muster im Zahlenfeld.</p></div><div class="score" aria-label="Gesammelte Sterne"><span class="star" aria-hidden="true">★</span><div><b id="stars">0</b><small>Sterne</small></div></div></header>
+<nav class="modes" aria-label="Übungsbereich">
+<button class="mode" data-mode="sort" aria-pressed="true"><span class="mode-icon" aria-hidden="true">⇄</span><span><b>Teilbarkeitsregeln</b><small>Zahlen richtig zuordnen</small></span></button>
+<button class="mode" data-mode="multiples" aria-pressed="false"><span class="mode-icon" aria-hidden="true">×</span><span><b>Vielfache finden</b><small>Die ersten fünf Vielfachen</small></span></button>
+<button class="mode" data-mode="grid" aria-pressed="false"><span class="mode-icon" aria-hidden="true">▦</span><span><b>Hundertertafel</b><small>Vielfache im Raster markieren</small></span></button>
+</nav>
+<div class="workspace">
+<aside class="panel settings"><h2 id="settingsTitle">Wähle deine Teilbarkeitsregel</h2><p class="small" id="settingsDesc">Trainiere eine Regel oder alle gemischt.</p><div id="choices" class="rule-buttons" role="group" aria-labelledby="settingsTitle"></div>
+<div class="tipbox"><b id="tipTitle">So geht’s</b><div id="tipContent" hidden></div><button id="tipToggle" type="button" class="help-toggle" aria-expanded="false">Regel anzeigen ↓</button></div>
+<div id="sortProgress"><div class="statline"><strong id="progressLabel">Aufgabe 1 von 20</strong><span id="sortScore">0 richtig</span></div><div class="progress" role="progressbar" aria-label="Bearbeitete Aufgaben" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="progressBar"><span id="progressFill" style="width:0%"></span></div><div class="actions"><button id="restartSort" type="button" class="btn secondary small-btn">↻ Neue Runde</button></div></div></aside>
+<section class="panel exercise" id="sortPanel" aria-label="Zahlen sortieren">
+<div class="panel-head"><div><h2>Zahlen sortieren</h2><p class="small">Entscheide, ob die Zahl ohne Rest teilbar ist.</p></div><span class="pill" id="sortPill">Durch 2</span></div>
+<div id="sortPlay">
+<div class="prompt"><p class="prompt-label" id="question">Ist diese Zahl durch 2 teilbar?</p><div class="number-card" id="numberCard" aria-label="Zahlenkarte"><span class="big" id="questionNumber">24</span><span class="grab" id="grabText">⋮⋮ Zieh die Karte</span></div></div>
+<div class="zones" role="group" aria-label="Antwort auswählen">
+<button type="button" class="zone yes" id="yesZone" data-answer="true"><span class="mark" aria-hidden="true">✓</span><b>Teilbar</b><small>ohne Rest</small></button>
+<button type="button" class="zone no" id="noZone" data-answer="false"><span class="mark" aria-hidden="true">×</span><b>Nicht teilbar</b><small>mit Rest</small></button>
+</div><p class="instruction">Ziehe die Zahl in ein Feld oder tippe direkt auf das passende Feld.</p>
+<div id="sortFeedback" class="feedback neutral" role="status" aria-live="polite">Entscheide dich für eine der beiden Antworten.</div>
+<div class="actions"><button id="nextSort" class="btn" type="button" disabled>Weiter →</button></div>
+</div>
+<div class="round-summary" id="sortSummary" hidden><div class="summary-icon" aria-hidden="true">🏆</div><h3>Runde geschafft!</h3><div class="summary-score" id="summaryScore">0 / 20</div><p id="summaryMessage"></p><p class="review" id="summaryReview"></p><button class="btn" type="button" id="againSort">Neue Runde starten ↻</button></div>
+</section>
+<section class="panel exercise" id="multiPanel" aria-label="Erste fünf Vielfache" hidden>
+<div class="panel-head"><div><h2>Vielfache finden</h2><p class="small">Beginne beim ersten positiven Vielfachen – nicht bei 0.</p></div><span class="pill" id="multiPill">6er-Reihe</span></div>
+<div class="grid-title" id="multiQuestion">Nenne die ersten fünf positiven Vielfachen von 6.</div>
+<div class="sequence-visual" aria-hidden="true"><div class="tile" id="seqBase">6</div><span class="arrow">→</span><div class="tile">?</div><span class="arrow">→</span><div class="tile">?</div><span class="arrow">→</span><div class="tile">?</div><span class="arrow">→</span><div class="tile">?</div></div>
+<form id="multiForm"><div class="seq-inputs" id="sequenceInputs"></div><div class="actions"><button type="submit" class="btn" id="checkMulti">Überprüfen ✓</button><button type="button" class="btn secondary" id="nextMulti">Neue Zahl ↻</button></div></form>
+<div id="multiFeedback" class="feedback neutral" role="status">Trage die fünf Vielfachen der Reihe nach ein.</div>
+</section>
+<section class="panel exercise" id="gridPanel" aria-label="Hundertertafel" hidden>
+<div class="panel-head"><div><h2>Hundertertafel</h2><p class="small">Finde alle Vielfachen der gewählten Zahl von 1 bis 100.</p></div><span class="pill" id="gridPill">6er-Reihe</span></div>
+<div class="grid-title" id="gridQuestion">Markiere alle Vielfachen von 6.</div>
+<div class="grid-meta"><span><strong id="selectedCount">0</strong> Zahlen markiert</span><span id="gridTarget">Zahlen von 1 bis 100</span></div>
+<div class="hundred" id="hundred" role="group" aria-label="Hundertertafel von 1 bis 100"></div>
+<div class="grid-legend"><span><i></i> Markiert</span><span><i class="ok"></i> Richtig</span><span><i class="wrong"></i> Falsch</span><span><i class="missed"></i> Fehlt</span></div>
+<div class="actions"><button class="btn" id="checkGrid" type="button">Überprüfen ✓</button><button class="btn secondary" id="resetGrid" type="button">Markierungen löschen</button><button class="btn secondary" id="nextGrid" type="button">Neue Zahl ↻</button></div>
+<div class="feedback neutral" id="gridFeedback" role="status">Tippe die passenden Zahlen an. Prüfe danach deine Auswahl.</div>
+</section>
+</div><p class="foot">Schultools · Klasse 6 · Üben ohne Anmeldung. Die Sterne gelten für diese Sitzung.</p></main>
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const RULES=[2,3,5,6,9,10], BASES=Array.from({length:11},(_,i)=>i+2);
+const ruleText={
+2:'Eine Zahl ist durch 2 teilbar, wenn ihre Endziffer 0, 2, 4, 6 oder 8 ist.',
+3:'Eine Zahl ist durch 3 teilbar, wenn ihre Quersumme durch 3 teilbar ist.',
+5:'Eine Zahl ist durch 5 teilbar, wenn ihre Endziffer 0 oder 5 ist.',
+6:'Eine Zahl ist durch 6 teilbar, wenn sie gleichzeitig durch 2 UND durch 3 teilbar ist.',
+9:'Eine Zahl ist durch 9 teilbar, wenn ihre Quersumme durch 9 teilbar ist.',
+10:'Eine Zahl ist durch 10 teilbar, wenn ihre Endziffer 0 ist.'
+};
+const fmt=n=>new Intl.NumberFormat('de-DE',{useGrouping:true}).format(n);
+function digitSum(n){return String(n).split('').reduce((s,c)=>s+Number(c),0)}
+const divisible=(n,d)=>n%d===0;
+function explanation(n,d){
+ const end=n%10, sum=digitSum(n), yes=divisible(n,d);
+ const digits=String(n).split('').join(' + ');
+ if(d===2)return 'Die Endziffer ist '+end+'. '+(yes?'Sie ist gerade.':'Sie ist ungerade.');
+ if(d===5)return 'Die Endziffer ist '+end+'. '+(yes?'Sie ist 0 oder 5.':'Sie ist weder 0 noch 5.');
+ if(d===10)return 'Die Endziffer ist '+end+'. '+(yes?'Sie ist 0.':'Sie ist nicht 0.');
+ if(d===3||d===9)return 'Quersumme: '+digits+' = '+sum+'. '+sum+' ist '+(yes?'':'nicht ')+'durch '+d+' teilbar.';
+ return 'Endziffer '+end+': '+(end%2===0?'durch 2 teilbar':'nicht durch 2 teilbar')+'. Quersumme '+sum+': '+(sum%3===0?'durch 3 teilbar':'nicht durch 3 teilbar')+'. '+(yes?'Beide Bedingungen sind erfüllt.':'Mindestens eine Bedingung ist nicht erfüllt.');
+}
+function randomInt(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=randomInt(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function createRound(rule){
+ let seen=new Set(),out=[];
+ const stages=[[6,10,99],[8,100,999],[6,1000,99999]];
+ const mixed=shuffle([...RULES,...RULES,...RULES,...shuffle(RULES).slice(0,2)]);
+ for(let [count,low,high] of stages){
+  let flags=shuffle(Array(count/2).fill(true).concat(Array(count/2).fill(false)));
+  for(let flag of flags){const d=rule==='mixed'?mixed[out.length]:rule;let n;
+   do{n=flag?randomInt(Math.ceil(low/d),Math.floor(high/d))*d:randomInt(low,high)}while(seen.has(n)||divisible(n,d)!==flag);
+   seen.add(n);out.push({n,d,yes:flag});
+  }
+ }
+ return out;
+}
+function firstMultiples(base){return Array.from({length:5},(_,i)=>(i+1)*base)}
+function gridStats(selected,base){let correct=0,wrong=0,missed=0;for(let i=1;i<=100;i++){if(divisible(i,base)){if(selected.has(i))correct++;else missed++}else if(selected.has(i))wrong++}return {correct,wrong,missed,complete:wrong===0&&missed===0}}
+const differentBase=b=>{let choices=BASES.filter(n=>n!==b);return choices[randomInt(0,choices.length-1)]};
+let mode='sort',stars=0,helpOpen=false;
+let sortRule=2,questions=createRound(sortRule),qIndex=0,answered=false,sortCorrect=0,sortWrongRules=new Map(),finished=false;
+let multiBase=6,multiAwards=false,multiValues=['','','','',''],multiStates=null;
+let gridBase=6,selected=new Set(),gridChecked=false,gridAward=false;
+function addStar(){stars++;$('stars').textContent=String(stars)}
+function feedback(id,kind,title,detail=''){let el=$(id);el.className='feedback '+kind;el.replaceChildren();if(title){let label=document.createElement('strong');label.textContent=title;el.append(label)}if(detail){let text=document.createElement('span');text.className='detail';text.textContent=detail;el.append(text)}}
+function selectedBase(){return mode==='sort'?sortRule:mode==='multiples'?multiBase:gridBase}
+function renderSettings(){
+ const sort=mode==='sort',base=selectedBase();$('settingsTitle').textContent=sort?'Wähle deine Teilbarkeitsregel':'Wähle eine Zahl';$('settingsDesc').textContent=sort?'Trainiere eine Regel oder alle gemischt.':'Übe die Vielfachen einer Zahl von 2 bis 12.';$('sortProgress').hidden=!sort;
+ const el=$('choices');el.className='rule-buttons'+(sort?'':' multi-buttons');el.replaceChildren();
+ const values=sort?[...RULES,'mixed']:BASES;
+ values.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='choice'+(n==='mixed'?' wide':'');b.textContent=n==='mixed'?'Alle gemischt':String(n);b.setAttribute('aria-label',n==='mixed'?'Alle Teilbarkeitsregeln gemischt':sort?'Teilbarkeitsregel für '+n:'Vielfache von '+n);b.setAttribute('aria-pressed',String(n===base));b.addEventListener('click',()=>choose(n));el.append(b)});
+ renderTip();renderProgress();
+}
+function renderTip(){
+ let b=selectedBase(),title='',content='';
+ if(mode==='sort'){
+  title=b==='mixed'?'Regel für die aktuelle Aufgabe':'Teilbarkeitsregel für '+b;
+  const d=b==='mixed'?questions[Math.min(qIndex,questions.length-1)].d:b;content=ruleText[d];
+ }else if(mode==='multiples'){
+  title='Vielfache bilden';content='Multipliziere '+b+' nacheinander mit 1, 2, 3, 4 und 5. Du kannst auch immer '+b+' addieren.';
+ }else{title='Muster entdecken';content='Beginne bei '+b+'. Zähle immer '+b+' weiter und markiere jede Zahl, auf der du landest.'}
+ $('tipTitle').textContent=title;$('tipContent').textContent=content;$('tipContent').hidden=!helpOpen;$('tipToggle').textContent=helpOpen?'Tipp ausblenden ↑':mode==='sort'?'Regel anzeigen ↓':'Tipp anzeigen ↓';$('tipToggle').setAttribute('aria-expanded',String(helpOpen));
+}
+function choose(n){
+ if(n===selectedBase())return;
+ if(mode==='sort')startRound(n);
+ if(mode==='multiples')startMulti(n);
+ if(mode==='grid')startGrid(n);
+ renderSettings();
+}
+function setMode(m){
+ if(!['sort','multiples','grid'].includes(m))return;
+ mode=m;helpOpen=false;document.body.dataset.mode=m;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+ $('sortPanel').hidden=m!=='sort';$('multiPanel').hidden=m!=='multiples';$('gridPanel').hidden=m!=='grid';
+ renderSettings();
+ if(m==='sort'){if(finished)showSummary();else{renderProgress();renderTip()}}
+ else if(m==='multiples')renderMulti();else renderGrid();
+}
+function renderProgress(){
+ $('progressLabel').textContent=finished?'Runde abgeschlossen':'Aufgabe '+(qIndex+1)+' von '+questions.length;
+ $('sortScore').textContent=sortCorrect+' richtig';let done=finished?questions.length:qIndex+(answered?1:0);
+ $('progressFill').style.width=(done/questions.length*100)+'%';$('progressBar').setAttribute('aria-valuenow',String(done));
+}
+function startRound(rule=sortRule){
+ sortRule=rule;questions=createRound(rule);qIndex=0;answered=false;sortCorrect=0;sortWrongRules=new Map();finished=false;clearDrag();renderQuestion();renderSettings();
+}
+function renderQuestion(){
+ const q=questions[qIndex];if(!q)return;answered=false;
+ $('sortPlay').hidden=false;$('sortSummary').hidden=true;$('sortPill').textContent=sortRule==='mixed'?'Gemischt · durch '+q.d:'Durch '+q.d;$('question').textContent='Ist diese Zahl durch '+q.d+' teilbar?';$('questionNumber').textContent=fmt(q.n);$('grabText').textContent='⋮⋮ Zieh die Karte';$('numberCard').classList.remove('answered');
+ $('yesZone').className='zone yes';$('noZone').className='zone no';for(let z of [$('yesZone'),$('noZone')]){z.disabled=false;z.removeAttribute('aria-pressed');z.querySelector('small').textContent=z.dataset.answer==='true'?'ohne Rest':'mit Rest'}
+ $('nextSort').disabled=true;$('nextSort').textContent=qIndex===questions.length-1?'Auswertung →':'Weiter →';
+ feedback('sortFeedback','neutral','','Entscheide dich für eine der beiden Antworten.');renderProgress();renderTip();
+}
+function answerSort(yes){
+ if(answered||finished)return;
+ const q=questions[qIndex];answered=true;const right=yes===q.yes;
+ if(right){sortCorrect++;addStar()}else sortWrongRules.set(q.d,(sortWrongRules.get(q.d)||0)+1);
+ let chosen=yes?$('yesZone'):$('noZone'),actual=q.yes?$('yesZone'):$('noZone');
+ chosen.classList.add('chosen');chosen.setAttribute('aria-pressed','true');chosen.querySelector('small').textContent=fmt(q.n)+' · deine Antwort';actual.classList.add('actual');
+ if(!right)actual.querySelector('small').textContent='Richtige Zuordnung';
+ $('yesZone').disabled=true;$('noZone').disabled=true;$('numberCard').classList.add('answered');$('grabText').textContent='Zugeordnet';
+ const reasoning=explanation(q.n,q.d)+' '+fmt(q.n)+(q.yes?' ist ':' ist nicht ')+'durch '+q.d+' teilbar.';
+ feedback('sortFeedback',right?'good':'bad',right?'✓ Genau richtig!':'Noch nicht ganz richtig.',reasoning);
+ $('nextSort').disabled=false;renderProgress();
+}
+function nextQuestion(){if(!answered||finished)return;if(qIndex+1>=questions.length){finished=true;showSummary();renderProgress()}else{qIndex++;renderQuestion()}}
+function showSummary(){
+ $('sortPlay').hidden=true;$('sortSummary').hidden=false;$('sortPill').textContent='Runde geschafft';$('summaryScore').textContent=sortCorrect+' / '+questions.length;
+ $('summaryMessage').textContent=sortCorrect===20?'Perfekt! Du hast alle Zahlen richtig zugeordnet.':sortCorrect>=15?'Stark! Du kennst die Regeln schon ziemlich gut.':'Gut geübt! Starte noch eine Runde und nutze bei Bedarf den Regeltipp.';
+ const errors=[...sortWrongRules.entries()].sort((a,b)=>b[1]-a[1]);$('summaryReview').textContent=errors.length?'Nochmal üben: Teilbarkeit durch '+errors.map(([d])=>d).join(', ')+'.':'Alle Teilbarkeitsregeln dieser Runde sitzen!';
+}
+let drag=null;
+function clearDrag(){if(!drag)return;if(drag.ghost)drag.ghost.remove();$('numberCard').classList.remove('dragging');$('yesZone').classList.remove('over');$('noZone').classList.remove('over');drag=null}
+function zoneAt(x,y){const el=document.elementFromPoint(x,y);return el?.closest('.zone')||null}
+$('numberCard').addEventListener('pointerdown',e=>{
+ if(answered||finished||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,ghost:null};
+ try{$('numberCard').setPointerCapture(e.pointerId)}catch{}
+});
+$('numberCard').addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+ if(!drag.ghost){const ghost=$('numberCard').cloneNode(true);ghost.removeAttribute('id');ghost.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));ghost.classList.add('drag-ghost');ghost.setAttribute('aria-hidden','true');ghost.style.width=$('numberCard').offsetWidth+'px';document.body.append(ghost);drag.ghost=ghost;$('numberCard').classList.add('dragging')}
+ drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+ let z=zoneAt(e.clientX,e.clientY);$('yesZone').classList.toggle('over',z===$('yesZone'));$('noZone').classList.toggle('over',z===$('noZone'));
+});
+$('numberCard').addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;let z=drag.ghost?zoneAt(e.clientX,e.clientY):null;clearDrag();if(z&&!z.disabled)answerSort(z.dataset.answer==='true')});
+$('numberCard').addEventListener('pointercancel',clearDrag);
+$('numberCard').addEventListener('lostpointercapture',clearDrag);
+function buildSequence(){
+ let container=$('sequenceInputs');container.replaceChildren();
+ for(let i=0;i<5;i++){let label=document.createElement('label'),input=document.createElement('input'),status=document.createElement('span');label.textContent=(i+1)+'. Vielfaches';input.type='text';input.inputMode='numeric';input.autocomplete='off';input.maxLength=4;input.id='multi'+i;input.setAttribute('aria-label',(i+1)+'. positives Vielfaches');input.value=multiValues[i];status.id='multiStatus'+i;status.setAttribute('aria-live','polite');label.append(input,status);input.addEventListener('input',()=>{multiValues[i]=input.value;multiStates=null;for(let j=0;j<5;j++){$('multi'+j).className='';$('multi'+j).removeAttribute('aria-invalid');$('multiStatus'+j).textContent='';$('multiStatus'+j).className=''}feedback('multiFeedback','neutral','','Prüfe deine fünf Eingaben, wenn du fertig bist.')});container.append(label)}
+}
+function renderMulti(){
+ $('multiPill').textContent=multiBase+'er-Reihe';$('multiQuestion').textContent='Nenne die ersten fünf positiven Vielfachen von '+multiBase+'.';$('seqBase').textContent='?';document.querySelectorAll('.sequence-visual .arrow').forEach(a=>a.textContent='+'+multiBase+' →');buildSequence();
+ if(multiStates)applyMultiStates(multiStates);
+ else feedback('multiFeedback','neutral','','Trage die fünf Vielfachen der Reihe nach ein.');
+}
+function startMulti(base){multiBase=base;multiValues=['','','','',''];multiStates=null;multiAwards=false;renderMulti()}
+function applyMultiStates(states){
+ let count=0;states.forEach((v,i)=>{let input=$('multi'+i),status=$('multiStatus'+i);input.className=v?'good':'bad';input.setAttribute('aria-invalid',String(!v));status.className=v?'good':'bad';status.textContent=v?'✓ Richtig':'Noch prüfen';if(v)count++});
+ if(count===5){feedback('multiFeedback','good','✓ Alle fünf Vielfachen stimmen!','Die Reihe lautet: '+firstMultiples(multiBase).join(', ')+'.')}else feedback('multiFeedback','bad',count+' von 5 stimmen.','Prüfe die markierten Felder. Multipliziere '+multiBase+' mit der jeweiligen Platznummer.');
+ return count;
+}
+function checkMulti(e){
+ e?.preventDefault();let expected=firstMultiples(multiBase);
+ multiStates=multiValues.map((v,i)=>/^\d+$/.test(v.trim())&&Number(v.trim())===expected[i]);
+ let count=applyMultiStates(multiStates);
+ if(count===5&&!multiAwards){addStar();multiAwards=true}
+}
+function buildGrid(){
+ const el=$('hundred');el.replaceChildren();for(let i=1;i<=100;i++){let b=document.createElement('button');b.className='cell';b.type='button';b.textContent=String(i);b.dataset.n=String(i);b.setAttribute('aria-label','Zahl '+i);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>toggleCell(i));el.append(b)}
+}
+function toggleCell(n){if(selected.has(n))selected.delete(n);else selected.add(n);if(gridChecked)checkGrid();else renderGrid()}
+function startGrid(base){gridBase=base;selected=new Set();gridChecked=false;gridAward=false;renderGrid()}
+function renderGrid(){
+ $('gridPill').textContent=gridBase+'er-Reihe';$('gridQuestion').textContent='Markiere alle Vielfachen von '+gridBase+'.';$('selectedCount').textContent=String(selected.size);
+ for(let b of $('hundred').children){let n=Number(b.dataset.n),on=selected.has(n);b.className='cell';b.setAttribute('aria-pressed',String(on));let label='Zahl '+n;
+  if(gridChecked){if(on&&divisible(n,gridBase)){b.classList.add('correct');label+=', richtig markiert'}else if(on){b.classList.add('wrong');label+=', falsch markiert'}else if(divisible(n,gridBase)){b.classList.add('missed');label+=', fehlt'}}
+  b.setAttribute('aria-label',label);
+ }
+ if(!gridChecked)feedback('gridFeedback','neutral','','Tippe die passenden Zahlen an. Prüfe danach deine Auswahl.');
+}
+function checkGrid(){
+ gridChecked=true;renderGrid();let stats=gridStats(selected,gridBase),total=Math.floor(100/gridBase);
+ if(stats.complete){feedback('gridFeedback','good','✓ Alle '+total+' Vielfachen gefunden!','Du hast keine falsche Zahl markiert. Sehr gut!');if(!gridAward){addStar();gridAward=true}}
+ else feedback('gridFeedback','bad',stats.correct+' von '+total+' Vielfachen richtig markiert.',stats.wrong+' falsch markiert · '+stats.missed+' fehlen. Korrigiere die roten und gestrichelten Felder und prüfe erneut.');
+}
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+$('tipToggle').addEventListener('click',()=>{helpOpen=!helpOpen;renderTip()});
+$('yesZone').addEventListener('click',()=>answerSort(true));$('noZone').addEventListener('click',()=>answerSort(false));
+$('nextSort').addEventListener('click',nextQuestion);$('againSort').addEventListener('click',()=>startRound());$('restartSort').addEventListener('click',()=>startRound());
+$('multiForm').addEventListener('submit',checkMulti);$('nextMulti').addEventListener('click',()=>{startMulti(differentBase(multiBase));renderSettings()});
+$('checkGrid').addEventListener('click',checkGrid);$('resetGrid').addEventListener('click',()=>{selected.clear();gridChecked=false;renderGrid()});$('nextGrid').addEventListener('click',()=>{startGrid(differentBase(gridBase));renderSettings()});
+buildGrid();renderQuestion();renderSettings();renderMulti();renderGrid();setMode('sort');
+</script></body></html>

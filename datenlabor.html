@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#262451"><title>Datenlabor – Schultools · Klasse 6</title>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#262451"><title>Teamstatistik · Daten und Kennwerte – Schultools</title>
 <style>
 :root{color-scheme:light;--ink:#252852;--muted:#626886;--bg:#f6f7ff;--line:#e2e3f2;--accent:#5d4bc9;--dark:#4433a5;--soft:#eeebff;--shadow:0 10px 24px #3539700b;--green:#087d62;--red:#b54435}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 2% 5%,#e0f6ff,transparent 35%),radial-gradient(ellipse at 98% 20%,#fff0d4,transparent 40%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body[data-mode="freq"]{--accent:#087b78;--dark:#065c60;--soft:#e2f7f1}body[data-mode="pie"]{--accent:#b45317;--dark:#904212;--soft:#fff1d8}body[data-mode="stats"]{--accent:#2869b7;--dark:#1e4d92;--soft:#e8f2ff}body[data-mode="check"]{--accent:#a13b75;--dark:#7f2a59;--soft:#fae8f3}
@@ -24,9 +24,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .draw-board .sector-table{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.draw-board .sector-row{flex-direction:column;align-items:center;text-align:center;padding:4px 3px;font-size:12px;gap:2px}.draw-board .sector-row b{font-size:15px}.draw-board .current-sector{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px}.draw-board .angle-output{margin:0;font-size:29px;white-space:nowrap}.drawing-tools{gap:6px}
 @media(min-width:901px) and (max-height:1000px){.hero{padding:10px 19px}.hero h1{font-size:43px}.mode{min-height:60px}.question-box{padding:11px}.bar-chart{height:165px}.pie-disc{width:min(100%,186px)}.draw-canvas{max-height:258px}.drawing-tools .btn{min-height:38px;padding:8px 11px}.draw-board .stepper{min-height:32px}.draw-board .angle-input{padding:4px;font-size:18px}}
 @media(max-width:520px){.data-list.long{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,240px)}.draw-board .sector-row{font-size:11px}.draw-board .current-sector{font-size:12px}}
-</style></head>
+</style><style>main .hero:first-child,main > .header:first-child{background:linear-gradient(115deg,#8d305b18,#fff 85%);border-left:5px solid #8d305b}main h1{overflow-wrap:anywhere}</style></head>
 <body data-mode="read"><header class="top"><div class="top-inner"><div class="brand">schul<span>tools.</span></div><a class="back" href="index.html">← Alle Schultools</a></div></header>
-<main><header class="hero"><div><div class="eyebrow">Mathematik · Klasse 6</div><h1>Datenlabor</h1><p class="subtitle">Daten auswerten, Diagramme zeichnen und Kennwerte bestimmen.</p></div><div class="score" aria-label="Gesammelte Sterne"><span class="star" aria-hidden="true">★</span><div><b id="stars">0</b><small>Sterne</small></div></div></header>
+<main><header class="hero"><div><div class="eyebrow">Mathematik · Klasse 6</div><h1>Teamstatistik</h1><p class="subtitle">Daten auswerten, Diagramme zeichnen und Kennwerte bestimmen.</p></div><div class="score" aria-label="Gesammelte Sterne"><span class="star" aria-hidden="true">★</span><div><b id="stars">0</b><small>Sterne</small></div></div></header>
 <nav class="modes" aria-label="Übungsbereiche">
 <button class="mode" data-mode="read" aria-pressed="true"><span class="mode-icon" aria-hidden="true">▥</span><span><b>Diagramme lesen</b><small>Tabellen · Säulen · Kreis</small></span></button>
 <button class="mode" data-mode="freq" aria-pressed="false"><span class="mode-icon" aria-hidden="true">%</span><span><b>Häufigkeiten</b><small>Absolut und relativ</small></span></button>
@@ -241,4 +241,60 @@ $('tipToggle').addEventListener('click',()=>{helpOpen=!helpOpen;renderTip()});$(
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 window.addEventListener('resize',()=>{if(session()&&!session().finished&&question().kind==='draw')drawRepaint?.()});
 setMode('read');
+</script><script>;(()=>{
+const rand=n=>Math.floor(Math.random()*n),fmt=n=>String(+Number(n).toFixed(5)).replace('.',','),shuffle=xs=>{let arr=xs.slice();for(let i=arr.length-1;i>0;i--){let j=rand(i+1);[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+let a,b,c
+const num=(q,v,u,h)=>({q,v,u,h}),choice=(q,v,w,h)=>({q,v,w:shuffle([v,...w]),h}),order=(q,l)=>({q,l,v:l.join(' → '),h:'Vergleiche von links nach rechts.'}),point=(q,x,y,line)=>({q,x,y,line,v:'('+x+'|'+y+')',h:'Erst nach rechts, dann nach oben.'}),paint=(q,w,h,n,rect)=>({q,grid:[w,h],rect,v:n,h:rect?'Breite × Höhe. Alle Reihen müssen gleich lang sein.':'Zähle die passenden Felder.'}),chart=(q,names,vals)=>({q,names,vals,v:vals.join(' · '),h:'Jede Stufe steht für eins.'}),angle=(q,v)=>({q,v,angle:true,u:'°',h:'Von rechts aus gegen den Uhrzeigersinn messen.'})
+const tours=[['🏀','Teamstatistik','Daten und Kennwerte','Analysiere die Treffer',()=>[
+chart('Übertrage die Treffer ins Diagramm.',['Alex','Kim','Sam'],[a,b,c]),
+num('In drei Runden erzielt Kim '+(a+2)+', '+(a-2)+' und '+a+' Treffer. Wie hoch ist der Durchschnitt?',a,'Treffer','Addiere die drei Werte und teile durch 3.'),
+num('Die Trefferzahlen sind '+b+', '+(b+5)+', '+(b+2)+', '+(b+1)+' und '+(b+4)+'. Bestimme den Median.',b+2,'Treffer','Sortiere die fünf Zahlen und nimm den dritten Wert.')]]]
+const [icon,title,topic,action,gen]=tours[0],host=document.createElement('div'),root=host.attachShadow({mode:'open'}),head=document.querySelector('h1')
+if(!head)return
+const hero=head.closest('.hero,.header')||head.nextElementSibling
+hero.after(host);if(head.closest('#home'))new MutationObserver(()=>{const h=document.querySelector('#home .hero');if(h&&!host.isConnected)h.after(host)}).observe(document.querySelector('#home'),{childList:true})
+const tone='#8d305b'
+root.innerHTML=`<style>
+:host{display:block;color:#202649;font:500 16px/1.45 system-ui,sans-serif;margin:12px auto;max-width:1100px;--tone:${tone}}*{box-sizing:border-box}details{background:white;border-radius:18px;border:1px solid #d6deea;box-shadow:0 4px 12px #24375109;overflow:hidden}summary{cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 18px;font-weight:780;background:linear-gradient(108deg,color-mix(in srgb,var(--tone) 12%,white),white)}summary::-webkit-details-marker{display:none}summary span{font-size:27px}summary b{margin-left:auto;color:var(--tone);font-size:14px}summary b:after{content:'Starten →'}details[open] summary b:after{content:'Schließen ×'}article{text-align:center;padding:15px clamp(10px,4vw,36px);max-width:780px;margin:auto}h2{font-size:clamp(18px,3vw,23px);line-height:1.32;margin:10px auto 18px;text-wrap:balance}small{color:var(--tone);font-weight:bold}button,input{font:inherit;color:inherit;max-width:100%}button{background:white;border:2px solid #c8d6e5;padding:10px 15px;border-radius:12px;cursor:pointer;font-weight:700;touch-action:manipulation}button:hover{border-color:var(--tone)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ec8b20;outline-offset:2px}button.on,.go{background:var(--tone);color:white;border-color:var(--tone)}input{accent-color:var(--tone);padding:10px;width:135px;border:2px solid #9faec2;border-radius:9px;text-align:center}input[type=range]{width:90%;padding:0;min-height:32px}.row,form{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}.grid{display:grid;max-width:330px;margin:12px auto;gap:2px}.grid button{aspect-ratio:1;padding:0;min-width:0;border:1px solid #8a9eb0;border-radius:4px;background:#eff6fc}.grid button.on{background:var(--tone);color:white}.grid button.axis{border-inline:3px solid #e78214}.grid i{align-self:center;font-style:normal;font-size:12px}output{display:block;margin:10px auto;font-weight:700}footer{margin-top:12px;border-radius:12px;padding:10px;background:#e6f8ef;color:#135b47}footer:empty{display:none}footer.bad{background:#fff0d9;color:#803d09}figure{margin:auto;display:flex;justify-content:center;gap:12px}figure div{width:28%;max-width:120px;font-size:14px}figure em{display:flex;height:120px;background:repeating-linear-gradient(to top,#ccd9e9 0 1px,#f6f9fc 1px 15px);align-items:end;justify-content:center}figure i{width:65%;background:var(--tone);border-radius:5px 5px 0 0}figure button{padding:6px 9px;margin:3px 1px}svg{display:block;width:205px;margin:auto}details[open]{border-color:var(--tone)}@media(max-width:500px){summary{font-size:14px;padding:10px;gap:7px}summary b{font-size:12px;white-space:nowrap}figure{gap:4px}figure div{width:32%}}@media print{:host{display:none}}
+</style><details><summary><span aria-hidden="true">${icon}</span>${action}<b></b></summary><article></article></details>`
+const box=root.querySelector('details'),el=root.querySelector('article'),get=s=>el.querySelector(s)
+let tasks,index,score,errors,timer,locked
+function start(){a=4+rand(4);do{b=2+rand(4)}while(b===a);c=1+rand(3);tasks=gen();index=score=0;errors=[];render()}
+function render(){
+locked=false
+if(index===3){el.innerHTML='<small>'+topic+'</small><h2>'+score+' von 3 richtig!</h2>'+errors.join('')+'<div class="row"><button class="go">Neue Runde</button><button>Zum Training ↓</button></div>';get('.go').onclick=start;get('button:last-child').onclick=()=>{box.open=false;host.nextElementSibling?.scrollIntoView({block:'start'})};return}
+const t=tasks[index]
+el.innerHTML='<small>'+topic+' · '+(index+1)+' von 3</small><h2 tabindex="-1">'+t.q+'</h2><section></section><footer role="status"></footer>'
+const panel=get('section'),out=get('footer'),solution=(typeof t.v==='number'?fmt(t.v):t.v)+(t.u?' '+t.u:t.grid?' Felder':'')
+function check(ok){
+if(locked||!box.open)return;locked=true
+if(ok)score++;else{out.className='bad';errors.push('<p>'+t.q+'<br><strong>'+solution+'</strong> · '+t.h+'</p>')}
+out.textContent=(ok?'✓ Richtig! ':'Noch nicht ganz. Lösung: ')+solution+' · '+t.h
+el.querySelectorAll('button,input').forEach(e=>e.disabled=true)
+timer=setTimeout(()=>{index++;render();if(box.open)get('h2')?.focus({preventScroll:true})},ok?1450:3600)
+}
+function button(parent,label,fn,cls=''){let btn=document.createElement('button');btn.textContent=label;btn.className=cls;btn.onclick=()=>fn(btn);parent.append(btn);return btn}
+function done(fn){button(panel,'Prüfen',fn,'go')}
+if(t.w){panel.className='row';t.w.forEach(x=>button(panel,x,btn=>{btn.className='on';check(x===t.v)}))}
+else if(t.l){let l=[],xs=shuffle(t.l);if(xs.join()===t.l.join())xs.reverse();panel.innerHTML='<div class="row"></div><output>Tippe der Reihe nach.</output>';xs.forEach(x=>button(get('.row'),x,btn=>{btn.disabled=true;l.push(x);get('output').textContent=l.join(' → ')}));button(panel,'Zurücksetzen',render);done(()=>l.length===xs.length?check(l.join()===t.l.join()):out.textContent='Wähle erst alle Karten aus.')}
+else if(t.grid||t.x!=null){
+let pts=!!t.grid,[w,h]=t.grid||[9,9],selected=new Set
+panel.innerHTML='<div class="grid"></div><output>'+(pts?'0 Felder':'Wähle einen Punkt.')+'</output>'
+const g=get('.grid');g.style.gridTemplateColumns='repeat('+(pts?w:w+1)+',1fr)'
+for(let y=h-1;y>=0;y--){if(!pts)g.insertAdjacentHTML('beforeend','<i>'+y+'</i>');for(let x=0;x<w;x++){
+let id=y*w+x,btn=button(g,'',btn=>{if(!pts){g.querySelector('.on')?.classList.remove('on');selected.clear()}if(selected.has(id))selected.delete(id);else selected.add(id);btn.classList.toggle('on',selected.has(id));btn.setAttribute('aria-pressed',selected.has(id));get('output').textContent=pts?selected.size+' Felder':'('+x+'|'+y+')'},x===t.line?'axis':'')
+btn.setAttribute('aria-label',pts?'Spalte '+(x+1)+', Reihe '+(h-y):x+' | '+y)
+}}
+if(!pts)g.insertAdjacentHTML('beforeend','<i></i>'+Array.from({length:9},(_,i)=>'<i>'+i+'</i>').join(''))
+done(()=>{if(!selected.size){out.textContent='Markiere zuerst im Raster.';return}let ok=pts?selected.size===t.v:selected.has(t.y*w+t.x);if(t.rect){let span=l=>Math.max(...l)-Math.min(...l)+1;ok=ok&&span([...selected].map(i=>i%w))===t.rect[0]&&span([...selected].map(i=>Math.floor(i/w)))===t.rect[1]}check(ok)})
+}else if(t.names){
+panel.innerHTML='<figure></figure>';let values=[0,0,0]
+t.names.forEach((name,i)=>{let d=document.createElement('div');get('figure').append(d);d.innerHTML='<strong>'+name+' · '+t.vals[i]+'</strong><em><i></i></em><output>0</output>';for(let k of [-1,1])button(d,k===1?'+':'−',()=>{values[i]=Math.max(0,Math.min(8,values[i]+k));d.querySelector('i').style.height=values[i]*15+'px';d.querySelector('output').textContent=values[i]}).setAttribute('aria-label',name+(k===1?' erhöhen':' senken'))});done(()=>check(values.join()===t.vals.join()))
+}else if(t.angle){
+panel.innerHTML='<svg viewBox="0 0 200 112"><path d="M10 100 A90 90 0 0 1 190 100 H10" fill="#eef5fc" stroke="#698396"/><path d="M100 10V100" stroke="#698396" stroke-dasharray="3 4"/><path id="arm" d="M100 100H190" stroke="currentColor" stroke-width="5"/></svg><input aria-label="Winkel" type="range" min="0" max="180" step="5" value="0"><output>0°</output>';let r=get('input');r.oninput=()=>{get('#arm').setAttribute('transform','rotate(-'+r.value+' 100 100)');get('output').textContent=r.value+'°'};done(()=>check(+r.value===t.v))
+}else{panel.innerHTML='<form><input aria-label="Ergebnis" required inputmode="'+(t.v<0?'text':'decimal')+'" autocomplete="off"> '+t.u+' <button class="go">Prüfen</button></form>';get('form').onsubmit=e=>{e.preventDefault();let s=get('input').value.trim().replace(',','.').replace('−','-');if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)){out.textContent='Gib eine Zahl ein.';return}check(Math.abs(Number(s)-t.v)<1e-8)}}
+}
+box.ontoggle=()=>{if(box.open){if(!tasks)start();host.scrollIntoView({block:'nearest'})}else if(locked){clearTimeout(timer);index++;render()}}
+if(new URLSearchParams(location.search).has('alltag'))box.open=true
+})()
 </script></body></html>

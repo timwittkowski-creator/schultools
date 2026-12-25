@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dreiecks-Mission | Schultools</title>
+<title>Im Zeltlager · Dreiecke konstruieren – Schultools</title>
 <meta name="theme-color" content="#f5f7fc">
 <style>
 :root{--ink:#17243c;--muted:#56647b;--bg:#f4f6fb;--line:#dde4ef;--navy:#203373;--purple:#6156d9;--teal:#127b72;--orange:#b75519;--shadow:0 12px 35px #23335b0d;--radius:24px}
@@ -141,7 +141,7 @@ let active=null,idx=0,hintShown=false,showWrong=false,wrongChoice=null,wrongValu
 function theme(m){return "--accent:"+m.accent+";--tint:"+m.tint;}
 function summary(){let all=M.map(status);return{done:all.reduce((s,x)=>s+x.done,0),points:all.reduce((s,x)=>s+x.points,0)};}
 function showHome(){active=null;quiz.hidden=true;home.hidden=false;const all=summary();
-home.innerHTML='<section class="hero"><div><div class="overline">Mathematik · Klasse 6–7</div><h1>Dreiecks-<br>Mission</h1><p>Entdecke die Welt der Dreiecke. Knacke acht Missionen, sammle Punkte und werde zum Dreiecks-Profi!</p></div><div class="hero-art" aria-hidden="true"><canvas id="heroCanvas"></canvas></div></section><section class="overview" aria-label="Gesamtfortschritt"><div><strong>Dein Fortschritt</strong><div class="small">'+all.done+' von '+(N*M.length)+' Aufgaben abgeschlossen</div><div class="track"><span style="width:'+Math.round(all.done/(N*M.length)*100)+'%"></span></div></div><div class="total-score">★ '+all.points+' Punkte</div></section><h2 class="section-title">Wähle deine Mission</h2><p class="section-sub">Je 24 Aufgaben in drei Stufen – starte in beliebiger Reihenfolge.</p><div class="missions">'+M.map((m,i)=>{const s=status(m);return '<article class="mission" style="'+theme(m)+'"><div class="mission-visual"><span class="mission-icon">'+m.num+'</span><canvas id="card'+i+'" aria-hidden="true"></canvas></div><div class="mission-body"><h3>'+m.name+'</h3><p>'+m.desc+'</p><div class="goal"><span>'+s.done+' / '+N+' Aufgaben</span><span>'+ (s.done===N?"✓ Geschafft":pct(s.done)+" %")+'</span></div><div class="track"><span style="width:'+pct(s.done)+'%"></span></div><button class="btn full" data-start="'+i+'">'+(s.done===N?"Ergebnis ansehen":s.done>0?"Weitermachen":"Mission starten")+' →</button></div></article>'}).join("")+'</div><div class="mission-note"><span>💡</span><span><b>So sammelst du Punkte:</b> 10 Punkte für eine richtige Antwort beim ersten Versuch, 5 nach einem weiteren Versuch. Du kannst Tipps nutzen und ohne Zeitdruck üben.</span></div>';
+home.innerHTML='<section class="hero"><div><div class="overline">Mathematik · Klasse 6–7</div><h1>Im Zeltlager</h1><p>Entdecke die Welt der Dreiecke. Knacke acht Missionen, sammle Punkte und werde zum Dreiecks-Profi!</p></div><div class="hero-art" aria-hidden="true"><canvas id="heroCanvas"></canvas></div></section><section class="overview" aria-label="Gesamtfortschritt"><div><strong>Dein Fortschritt</strong><div class="small">'+all.done+' von '+(N*M.length)+' Aufgaben abgeschlossen</div><div class="track"><span style="width:'+Math.round(all.done/(N*M.length)*100)+'%"></span></div></div><div class="total-score">★ '+all.points+' Punkte</div></section><h2 class="section-title">Wähle deine Mission</h2><p class="section-sub">Je 24 Aufgaben in drei Stufen – starte in beliebiger Reihenfolge.</p><div class="missions">'+M.map((m,i)=>{const s=status(m);return '<article class="mission" style="'+theme(m)+'"><div class="mission-visual"><span class="mission-icon">'+m.num+'</span><canvas id="card'+i+'" aria-hidden="true"></canvas></div><div class="mission-body"><h3>'+m.name+'</h3><p>'+m.desc+'</p><div class="goal"><span>'+s.done+' / '+N+' Aufgaben</span><span>'+ (s.done===N?"✓ Geschafft":pct(s.done)+" %")+'</span></div><div class="track"><span style="width:'+pct(s.done)+'%"></span></div><button class="btn full" data-start="'+i+'">'+(s.done===N?"Ergebnis ansehen":s.done>0?"Weitermachen":"Mission starten")+' →</button></div></article>'}).join("")+'</div><div class="mission-note"><span>💡</span><span><b>So sammelst du Punkte:</b> 10 Punkte für eine richtige Antwort beim ersten Versuch, 5 nach einem weiteren Versuch. Du kannst Tipps nutzen und ohne Zeitdruck üben.</span></div>';
 home.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>begin(M[+b.dataset.start]));requestAnimationFrame(drawHome);}
 function begin(m){active=m;const p=progress(m).items;const next=p.findIndex(x=>!x||!x.done);idx=next<0?p.length:next;idx=Math.min(N,idx);hintShown=false;showWrong=false;wrongChoice=null;wrongValue="";orderSelection=[];home.hidden=true;quiz.hidden=false;render();window.scrollTo(0,0);}
 function entry(){const p=progress(active).items;if(!p[idx])p[idx]={attempts:0,done:false,first:false,revealed:false};return p[idx];}
@@ -223,4 +223,60 @@ function drawHome(){if(home.hidden)return;let c=document.getElementById("heroCan
 M.forEach((m,i)=>{let canvas=document.getElementById("card"+i),o=canvas&&canvasCtx(canvas);if(!o)return;let {ctx,w,h}=o;if(i>=3){drawExtraCard(i,m,o);return;}let v=i===0?[35,90,55]:i===1?[5,5,7]:[57,62,61],p=fitted(i===1?triangleFromSides(v):triangleFromAngles(v),w,h,0,w<110?13:24);polygon(ctx,p,"#ffffffbc",m.accent,2.7);if(i===1)markSides(ctx,p,v,m.accent);else if(i===0)angleArc(ctx,p[1],p[0],p[2],Math.min(15,w*.13),m.accent,true);else{let center=p.reduce((a,x)=>[a[0]+x[0]/3,a[1]+x[1]/3],[0,0]);label(ctx,"180°",center[0],center[1],m.accent,w<110?12:21);}});}
 let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(active&&idx<N){const q=questionFor(active,idx);if(q.draw)drawQuestion(active,q);}else if(!active)drawHome();},80);});
 showHome();
+</script><script>;(()=>{
+const rand=n=>Math.floor(Math.random()*n),fmt=n=>String(+Number(n).toFixed(5)).replace('.',','),shuffle=xs=>{let arr=xs.slice();for(let i=arr.length-1;i>0;i--){let j=rand(i+1);[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+let a,b,c
+const num=(q,v,u,h)=>({q,v,u,h}),choice=(q,v,w,h)=>({q,v,w:shuffle([v,...w]),h}),order=(q,l)=>({q,l,v:l.join(' → '),h:'Vergleiche von links nach rechts.'}),point=(q,x,y,line)=>({q,x,y,line,v:'('+x+'|'+y+')',h:'Erst nach rechts, dann nach oben.'}),paint=(q,w,h,n,rect)=>({q,grid:[w,h],rect,v:n,h:rect?'Breite × Höhe. Alle Reihen müssen gleich lang sein.':'Zähle die passenden Felder.'}),chart=(q,names,vals)=>({q,names,vals,v:vals.join(' · '),h:'Jede Stufe steht für eins.'}),angle=(q,v)=>({q,v,angle:true,u:'°',h:'Von rechts aus gegen den Uhrzeigersinn messen.'})
+const tours=[['⛺','Im Zeltlager','Dreiecke konstruieren','Prüfe das Zeltgestänge',()=>[
+choice('Das Zelt hat zwei gleich lange schräge Stangen und eine kürzere Basis. Welches Dreieck entsteht?','gleichschenklig',['gleichseitig','ungleichseitig'],'Zwei Seiten sind gleich lang.'),
+num('Beide Basiswinkel messen '+a*10+'°. Wie groß ist der Winkel an der Spitze?',180-20*a,'°','Ziehe beide Basiswinkel von 180° ab.'),
+choice('Kannst du aus Stangen mit '+a+' m, '+b+' m und '+(a+b)+' m ein Dreieck bauen?','Nein',['Ja'],'Die beiden kürzeren Seiten müssen zusammen länger sein als die dritte.')]]]
+const [icon,title,topic,action,gen]=tours[0],host=document.createElement('div'),root=host.attachShadow({mode:'open'}),head=document.querySelector('h1')
+if(!head)return
+const hero=head.closest('.hero,.header')||head.nextElementSibling
+hero.after(host);if(head.closest('#home'))new MutationObserver(()=>{const h=document.querySelector('#home .hero');if(h&&!host.isConnected)h.after(host)}).observe(document.querySelector('#home'),{childList:true})
+const tone='#8d305b'
+root.innerHTML=`<style>
+:host{display:block;color:#202649;font:500 16px/1.45 system-ui,sans-serif;margin:12px auto;max-width:1100px;--tone:${tone}}*{box-sizing:border-box}details{background:white;border-radius:18px;border:1px solid #d6deea;box-shadow:0 4px 12px #24375109;overflow:hidden}summary{cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 18px;font-weight:780;background:linear-gradient(108deg,color-mix(in srgb,var(--tone) 12%,white),white)}summary::-webkit-details-marker{display:none}summary span{font-size:27px}summary b{margin-left:auto;color:var(--tone);font-size:14px}summary b:after{content:'Starten →'}details[open] summary b:after{content:'Schließen ×'}article{text-align:center;padding:15px clamp(10px,4vw,36px);max-width:780px;margin:auto}h2{font-size:clamp(18px,3vw,23px);line-height:1.32;margin:10px auto 18px;text-wrap:balance}small{color:var(--tone);font-weight:bold}button,input{font:inherit;color:inherit;max-width:100%}button{background:white;border:2px solid #c8d6e5;padding:10px 15px;border-radius:12px;cursor:pointer;font-weight:700;touch-action:manipulation}button:hover{border-color:var(--tone)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ec8b20;outline-offset:2px}button.on,.go{background:var(--tone);color:white;border-color:var(--tone)}input{accent-color:var(--tone);padding:10px;width:135px;border:2px solid #9faec2;border-radius:9px;text-align:center}input[type=range]{width:90%;padding:0;min-height:32px}.row,form{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}.grid{display:grid;max-width:330px;margin:12px auto;gap:2px}.grid button{aspect-ratio:1;padding:0;min-width:0;border:1px solid #8a9eb0;border-radius:4px;background:#eff6fc}.grid button.on{background:var(--tone);color:white}.grid button.axis{border-inline:3px solid #e78214}.grid i{align-self:center;font-style:normal;font-size:12px}output{display:block;margin:10px auto;font-weight:700}footer{margin-top:12px;border-radius:12px;padding:10px;background:#e6f8ef;color:#135b47}footer:empty{display:none}footer.bad{background:#fff0d9;color:#803d09}figure{margin:auto;display:flex;justify-content:center;gap:12px}figure div{width:28%;max-width:120px;font-size:14px}figure em{display:flex;height:120px;background:repeating-linear-gradient(to top,#ccd9e9 0 1px,#f6f9fc 1px 15px);align-items:end;justify-content:center}figure i{width:65%;background:var(--tone);border-radius:5px 5px 0 0}figure button{padding:6px 9px;margin:3px 1px}svg{display:block;width:205px;margin:auto}details[open]{border-color:var(--tone)}@media(max-width:500px){summary{font-size:14px;padding:10px;gap:7px}summary b{font-size:12px;white-space:nowrap}figure{gap:4px}figure div{width:32%}}@media print{:host{display:none}}
+</style><details><summary><span aria-hidden="true">${icon}</span>${action}<b></b></summary><article></article></details>`
+const box=root.querySelector('details'),el=root.querySelector('article'),get=s=>el.querySelector(s)
+let tasks,index,score,errors,timer,locked
+function start(){a=4+rand(4);do{b=2+rand(4)}while(b===a);c=1+rand(3);tasks=gen();index=score=0;errors=[];render()}
+function render(){
+locked=false
+if(index===3){el.innerHTML='<small>'+topic+'</small><h2>'+score+' von 3 richtig!</h2>'+errors.join('')+'<div class="row"><button class="go">Neue Runde</button><button>Zum Training ↓</button></div>';get('.go').onclick=start;get('button:last-child').onclick=()=>{box.open=false;host.nextElementSibling?.scrollIntoView({block:'start'})};return}
+const t=tasks[index]
+el.innerHTML='<small>'+topic+' · '+(index+1)+' von 3</small><h2 tabindex="-1">'+t.q+'</h2><section></section><footer role="status"></footer>'
+const panel=get('section'),out=get('footer'),solution=(typeof t.v==='number'?fmt(t.v):t.v)+(t.u?' '+t.u:t.grid?' Felder':'')
+function check(ok){
+if(locked||!box.open)return;locked=true
+if(ok)score++;else{out.className='bad';errors.push('<p>'+t.q+'<br><strong>'+solution+'</strong> · '+t.h+'</p>')}
+out.textContent=(ok?'✓ Richtig! ':'Noch nicht ganz. Lösung: ')+solution+' · '+t.h
+el.querySelectorAll('button,input').forEach(e=>e.disabled=true)
+timer=setTimeout(()=>{index++;render();if(box.open)get('h2')?.focus({preventScroll:true})},ok?1450:3600)
+}
+function button(parent,label,fn,cls=''){let btn=document.createElement('button');btn.textContent=label;btn.className=cls;btn.onclick=()=>fn(btn);parent.append(btn);return btn}
+function done(fn){button(panel,'Prüfen',fn,'go')}
+if(t.w){panel.className='row';t.w.forEach(x=>button(panel,x,btn=>{btn.className='on';check(x===t.v)}))}
+else if(t.l){let l=[],xs=shuffle(t.l);if(xs.join()===t.l.join())xs.reverse();panel.innerHTML='<div class="row"></div><output>Tippe der Reihe nach.</output>';xs.forEach(x=>button(get('.row'),x,btn=>{btn.disabled=true;l.push(x);get('output').textContent=l.join(' → ')}));button(panel,'Zurücksetzen',render);done(()=>l.length===xs.length?check(l.join()===t.l.join()):out.textContent='Wähle erst alle Karten aus.')}
+else if(t.grid||t.x!=null){
+let pts=!!t.grid,[w,h]=t.grid||[9,9],selected=new Set
+panel.innerHTML='<div class="grid"></div><output>'+(pts?'0 Felder':'Wähle einen Punkt.')+'</output>'
+const g=get('.grid');g.style.gridTemplateColumns='repeat('+(pts?w:w+1)+',1fr)'
+for(let y=h-1;y>=0;y--){if(!pts)g.insertAdjacentHTML('beforeend','<i>'+y+'</i>');for(let x=0;x<w;x++){
+let id=y*w+x,btn=button(g,'',btn=>{if(!pts){g.querySelector('.on')?.classList.remove('on');selected.clear()}if(selected.has(id))selected.delete(id);else selected.add(id);btn.classList.toggle('on',selected.has(id));btn.setAttribute('aria-pressed',selected.has(id));get('output').textContent=pts?selected.size+' Felder':'('+x+'|'+y+')'},x===t.line?'axis':'')
+btn.setAttribute('aria-label',pts?'Spalte '+(x+1)+', Reihe '+(h-y):x+' | '+y)
+}}
+if(!pts)g.insertAdjacentHTML('beforeend','<i></i>'+Array.from({length:9},(_,i)=>'<i>'+i+'</i>').join(''))
+done(()=>{if(!selected.size){out.textContent='Markiere zuerst im Raster.';return}let ok=pts?selected.size===t.v:selected.has(t.y*w+t.x);if(t.rect){let span=l=>Math.max(...l)-Math.min(...l)+1;ok=ok&&span([...selected].map(i=>i%w))===t.rect[0]&&span([...selected].map(i=>Math.floor(i/w)))===t.rect[1]}check(ok)})
+}else if(t.names){
+panel.innerHTML='<figure></figure>';let values=[0,0,0]
+t.names.forEach((name,i)=>{let d=document.createElement('div');get('figure').append(d);d.innerHTML='<strong>'+name+' · '+t.vals[i]+'</strong><em><i></i></em><output>0</output>';for(let k of [-1,1])button(d,k===1?'+':'−',()=>{values[i]=Math.max(0,Math.min(8,values[i]+k));d.querySelector('i').style.height=values[i]*15+'px';d.querySelector('output').textContent=values[i]}).setAttribute('aria-label',name+(k===1?' erhöhen':' senken'))});done(()=>check(values.join()===t.vals.join()))
+}else if(t.angle){
+panel.innerHTML='<svg viewBox="0 0 200 112"><path d="M10 100 A90 90 0 0 1 190 100 H10" fill="#eef5fc" stroke="#698396"/><path d="M100 10V100" stroke="#698396" stroke-dasharray="3 4"/><path id="arm" d="M100 100H190" stroke="currentColor" stroke-width="5"/></svg><input aria-label="Winkel" type="range" min="0" max="180" step="5" value="0"><output>0°</output>';let r=get('input');r.oninput=()=>{get('#arm').setAttribute('transform','rotate(-'+r.value+' 100 100)');get('output').textContent=r.value+'°'};done(()=>check(+r.value===t.v))
+}else{panel.innerHTML='<form><input aria-label="Ergebnis" required inputmode="'+(t.v<0?'text':'decimal')+'" autocomplete="off"> '+t.u+' <button class="go">Prüfen</button></form>';get('form').onsubmit=e=>{e.preventDefault();let s=get('input').value.trim().replace(',','.').replace('−','-');if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)){out.textContent='Gib eine Zahl ein.';return}check(Math.abs(Number(s)-t.v)<1e-8)}}
+}
+box.ontoggle=()=>{if(box.open){if(!tasks)start();host.scrollIntoView({block:'nearest'})}else if(locked){clearTimeout(timer);index++;render()}}
+if(new URLSearchParams(location.search).has('alltag'))box.open=true
+})()
 </script></body></html>
